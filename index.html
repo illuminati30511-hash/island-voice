@@ -4,11 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>島嶼之聲｜公民交流平台</title>
+<title>台派基地｜台灣公民行動交流平台</title>
 <style>
 :root {
-  --bg:#f4f5f2; --panel:#fff; --ink:#202923;
-  --muted:#737c75; --green:#315d49; --line:#e2e7e1;
+  --bg:#f3f4f0; --panel:#fff; --ink:#202923;
+  --muted:#747c75; --green:#24583f; --dark:#183b2b;
+  --line:#e0e6df; --accent:#d8eadc;
 }
 * { box-sizing:border-box; }
 body {
@@ -16,13 +17,15 @@ body {
   font-family:Arial,"Noto Sans TC",sans-serif;
 }
 header {
-  background:#203d31; color:white; padding:28px 20px;
+  background:var(--dark); color:white; padding:32px 20px;
+  border-bottom:4px solid #77a77f;
 }
 .wrap { max-width:1050px; margin:auto; }
-header h1 { margin:0 0 8px; font-size:30px; letter-spacing:3px; }
-header p { margin:0; color:#d3e0d6; font-size:14px; }
+header h1 { margin:0 0 8px; font-size:34px; letter-spacing:3px; }
+header p { margin:0; color:#d5e4d9; font-size:14px; line-height:1.8; }
+header .eyebrow { font-size:12px; letter-spacing:2px; color:#a9c9af; margin-bottom:10px; }
 nav {
-  display:flex; gap:18px; flex-wrap:wrap; padding:14px 0;
+  display:flex; gap:18px; flex-wrap:wrap; padding:15px 0;
   border-bottom:1px solid var(--line);
 }
 nav a { color:var(--green); text-decoration:none; font-size:14px; }
@@ -31,9 +34,9 @@ main { padding:22px 0 50px; }
   background:var(--panel); border:1px solid var(--line);
   border-radius:12px; padding:20px; margin-bottom:16px;
 }
-h2 { font-size:18px; margin:0 0 14px; }
+h2 { font-size:19px; margin:0 0 14px; }
 h3 { font-size:16px; margin:0 0 8px; }
-.muted { color:var(--muted); font-size:13px; line-height:1.7; }
+.muted { color:var(--muted); font-size:13px; line-height:1.8; }
 input,textarea,select {
   width:100%; padding:12px; border:1px solid var(--line);
   border-radius:8px; font:inherit; margin:7px 0 12px;
@@ -45,36 +48,37 @@ button {
   font-size:14px;
 }
 button.secondary { background:#e9eee9; color:var(--green); }
-button:disabled { opacity:.5; cursor:not-allowed; }
+.tag {
+  display:inline-block; background:#edf3ed; color:var(--green);
+  padding:4px 8px; border-radius:5px; font-size:12px;
+}
 .danmaku {
   height:145px; overflow:hidden; position:relative;
   background:#172b23; border-radius:9px; margin-bottom:12px;
 }
 .danmaku span {
-  position:absolute; white-space:nowrap; color:#fff;
+  position:absolute; white-space:nowrap; color:white;
   animation:fly 12s linear forwards; font-size:15px;
 }
 @keyframes fly {
   from { transform:translateX(100vw); }
   to { transform:translateX(-120%); }
 }
-.post {
-  border-bottom:1px solid var(--line); padding:14px 0;
-}
+.post { border-bottom:1px solid var(--line); padding:14px 0; }
 .post:last-child { border:0; }
-.tag {
-  display:inline-block; background:#edf2ed; color:var(--green);
-  padding:4px 8px; border-radius:5px; font-size:12px;
-}
-.vote-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.vote-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
 .vote-row button { font-size:12px; padding:8px 10px; }
 details { border-top:1px solid var(--line); padding:14px 0; }
 summary { cursor:pointer; font-weight:bold; }
-footer { text-align:center; padding:24px; color:var(--muted); font-size:12px; }
 .notice {
-  background:#f5f1e6; border-radius:8px; padding:12px;
-  font-size:13px; line-height:1.7; color:#62583d;
+  background:#f3f5ec; border-radius:8px; padding:13px;
+  font-size:13px; line-height:1.8; color:#4d5a43;
 }
+.hero {
+  background:var(--accent); padding:18px; border-radius:10px;
+  margin-bottom:16px; line-height:1.8;
+}
+footer { text-align:center; padding:24px; color:var(--muted); font-size:12px; }
 @media(min-width:750px) {
   .columns { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
 }
@@ -84,72 +88,81 @@ footer { text-align:center; padding:24px; color:var(--muted); font-size:12px; }
 
 <header>
   <div class="wrap">
-    <h1>島嶼之聲</h1>
-    <p>讓公共議題被看見，讓每一個聲音都有交流的空間。</p>
+    <div class="eyebrow">TAIWAN · CIVIC · ACTION</div>
+    <h1>台派基地</h1>
+    <p>凝聚台灣主體性，交流公共議題，連結公民行動。</p>
   </div>
 </header>
 
 <div class="wrap">
 <nav>
   <a href="#voices">即時聲音</a>
-  <a href="#announcements">平台公告</a>
-  <a href="#proposals">公共提案</a>
+  <a href="#announcements">基地公告</a>
+  <a href="#proposals">行動提案</a>
   <a href="#history">歷史紀錄</a>
-  <a href="#about">關於本站</a>
+  <a href="#about">基地理念</a>
 </nav>
 
 <main>
+<div class="hero">
+  <strong>這裡是台派的公共交流空間。</strong><br>
+  以台灣為主體，關注民主、自由、人權、社會運動與公民參與。
+  不要求所有人有完全相同的想法，但鼓勵對公共議題提出主張、質疑與行動方案。
+</div>
+
 <section class="section" id="voices">
-  <h2>即時聲音 <span class="tag">公開交流</span></h2>
+  <h2>即時聲音 <span class="tag">基地交流</span></h2>
   <div class="danmaku" id="danmaku">
-    <span style="top:25px;animation-delay:0s">讓不同的聲音都能被聽見。</span>
-    <span style="top:75px;animation-delay:3s">理性討論，尊重不同意見。</span>
-    <span style="top:115px;animation-delay:6s">公共事務需要每個人的參與。</span>
+    <span style="top:25px">台灣的未來，由生活在這片土地上的人共同參與。</span>
+    <span style="top:75px;animation-delay:3s">不同意見可以辯論，公共議題值得被討論。</span>
+    <span style="top:115px;animation-delay:6s">讓理念不只停留在口號，也能形成行動。</span>
   </div>
   <label><input type="checkbox" id="showDanmaku" checked style="width:auto"> 顯示彈幕</label>
   <div id="posts"></div>
   <h3 style="margin-top:18px">留下你的聲音</h3>
   <input id="nickname" maxlength="20" placeholder="自訂暱稱">
-  <textarea id="message" maxlength="200" placeholder="分享你的想法（最多 200 字）"></textarea>
-  <p class="muted">請勿填寫本人或他人的真實姓名、電話、地址及其他可識別個人身分的資料。</p>
+  <textarea id="message" maxlength="500" placeholder="分享你的觀點、批評或公共議題想法（最多 500 字）"></textarea>
+  <p class="muted">可以批評政策、政治人物、政黨與公共決策，也可以使用諷刺、反諷及尖銳語言。請勿公開個人資料、威脅或持續騷擾他人。</p>
   <button onclick="sendPost()">發布留言</button>
 </section>
 
 <div class="columns">
 <section class="section" id="announcements">
-  <h2>平台公告</h2>
+  <h2>基地公告</h2>
   <details open>
-    <summary>歡迎來到島嶼之聲</summary>
-    <p class="muted">本站希望提供一個交流公共議題、分享觀點與討論公民行動的空間。</p>
+    <summary>台派基地成立理念</summary>
+    <p class="muted">本平台以台灣主體性為核心，關注台灣民主、自由、人權、社會運動及公民行動。</p>
   </details>
   <details>
-    <summary>社群交流守則</summary>
-    <p class="muted">尊重不同意見，不公開個人資料，不進行人身攻擊或騷擾。</p>
+    <summary>言論與討論原則</summary>
+    <p class="muted">允許政治批評、尖銳辯論、嘲諷與不同立場的衝突。管理重點在於具體行為，而不是單純因為意見令人不舒服就刪除內容。</p>
   </details>
   <details>
-    <summary>平台功能更新</summary>
-    <p class="muted">目前網站仍在開發階段，留言與投票尚未連接雲端資料庫。</p>
+    <summary>安全與隱私原則</summary>
+    <p class="muted">禁止公開他人可識別個人身分的資料、威脅、跟蹤騷擾及煽動現實暴力。使用者也應避免公開自己的敏感資料。</p>
   </details>
 </section>
 
 <section class="section" id="proposals">
-  <h2>公共行動提案</h2>
-  <p class="muted">針對公共議題提出想法，讓大家一起討論可行性。</p>
+  <h2>公民行動提案</h2>
+  <p class="muted">讓公共議題從討論走向可評估的行動構想。</p>
   <div id="proposalList">
     <div class="post">
       <span class="tag">示範提案</span>
-      <h3 style="margin-top:10px">如何提升社區公共參與？</h3>
-      <p class="muted">討論如何讓更多居民理解地方公共議題，並參與合法、和平的公共討論。</p>
-      <p class="muted">可行性評估</p>
+      <h3 style="margin-top:10px">如何提升地方公民參與？</h3>
+      <p class="muted">討論如何讓更多居民理解地方公共議題，並參與合法、和平的公共活動。</p>
+      <p class="muted"><strong>可行性評估</strong></p>
       <div class="vote-row">
         <button onclick="vote(this)">可行</button>
         <button class="secondary" onclick="vote(this)">需要修改</button>
         <button class="secondary" onclick="vote(this)">不可行</button>
+        <button class="secondary" onclick="vote(this)">資訊不足</button>
       </div>
-      <p class="muted">參與意願</p>
+      <p class="muted"><strong>參與意願</strong></p>
       <div class="vote-row">
-        <button onclick="vote(this)">想持續關注</button>
-        <button class="secondary" onclick="vote(this)">想進一步討論</button>
+        <button onclick="vote(this)">持續關注</button>
+        <button class="secondary" onclick="vote(this)">進一步討論</button>
+        <button class="secondary" onclick="vote(this)">可能參與</button>
         <button class="secondary" onclick="vote(this)">暫不參與</button>
       </div>
     </div>
@@ -160,55 +173,75 @@ footer { text-align:center; padding:24px; color:var(--muted); font-size:12px; }
 
 <section class="section" id="history">
   <h2>歷史紀錄</h2>
-  <p class="muted">整理曾經提出的公共議題、討論方向與平台公告。</p>
+  <p class="muted">保存公共議題、歷史討論與行動提案的發展過程。</p>
   <details>
-    <summary>平台成立紀錄</summary>
-    <p class="muted">島嶼之聲網站開始規劃。</p>
+    <summary>基地成立紀錄</summary>
+    <p class="muted">台派基地網站開始規劃，建立台灣主體性與公民行動交流空間。</p>
   </details>
 </section>
 
 <section class="section" id="about">
-  <h2>關於本站</h2>
-  <p class="muted">島嶼之聲是一個以公共議題交流為核心的網站構想。本站不代表任何政黨或政治團體。</p>
+  <h2>基地理念與內容政策</h2>
+  <details open>
+    <summary>我們的立場</summary>
+    <p class="muted">台派基地以台灣主體性為核心，關注台灣民主、自由、人權、社會運動及公民參與。平台具有明確的台派社群定位，不以政治中立作為平台宗旨。</p>
+  </details>
+  <details>
+    <summary>言論自由與批評</summary>
+    <p class="muted">使用者可以批評政黨、政治人物、政策與社會現象，也可以進行尖銳辯論、諷刺及情緒性表達。平台不以政治立場不同或批評內容令人不舒服作為單獨刪文理由。</p>
+  </details>
+  <details>
+    <summary>禁止行為</summary>
+    <p class="muted">禁止未經同意公開他人個人資料、真實住址、電話或其他可識別資訊；禁止具體暴力威脅、跟蹤騷擾、惡意冒充及煽動現實暴力。違反規則的內容可能被隱藏或移除。</p>
+  </details>
+  <details>
+    <summary>匿名與資料保護</summary>
+    <p class="muted">暱稱不代表絕對匿名。正式營運前將公開資料蒐集、保存期限、管理方式與必要的法律配合原則。平台應盡量減少不必要的個人資料蒐集。</p>
+  </details>
   <div class="notice">
-    <strong>隱私提醒</strong><br>
-    自訂暱稱不等於絕對匿名。網站正式上線前，仍須建立隱私政策、資料保存規則、內容管理機制與安全防護。請勿在測試階段輸入真實個人資料。
+    本網站目前為開發測試版本。留言及投票只在目前瀏覽器頁面暫時運作，尚未連接資料庫，也尚未具備正式的帳號、匿名及安全管理機制。
   </div>
 </section>
 </main>
 </div>
 
-<footer>島嶼之聲 Island Voice · 開發測試版本</footer>
+<footer>台派基地 Taiwan Civic Action Community · 開發測試版本</footer>
 
 <script>
 const posts = [];
+
 function sendPost() {
   const name = document.getElementById('nickname').value.trim();
   const message = document.getElementById('message').value.trim();
+
   if (!name || !message) {
     alert('請輸入暱稱與留言內容。');
     return;
   }
-  if (/[\u4e00-\u9fff]{2,4}/.test(name) && /真名|姓名/.test(message)) {
-    alert('請勿使用真實姓名或個人識別資料。');
-    return;
-  }
+
   posts.unshift({name, message});
   document.getElementById('nickname').value = '';
   document.getElementById('message').value = '';
   renderPosts();
   addDanmaku(message);
 }
+
 function renderPosts() {
-  document.getElementById('posts').innerHTML = posts.map(p =>
-    '<div class="post"><strong></strong><p></p></div>'
-  ).join('');
-  const nodes = document.getElementById('posts').children;
-  posts.forEach((p,i) => {
-    nodes[i].querySelector('strong').textContent = p.name;
-    nodes[i].querySelector('p').textContent = p.message;
+  const container = document.getElementById('posts');
+  container.innerHTML = '';
+
+  posts.forEach(p => {
+    const item = document.createElement('div');
+    item.className = 'post';
+    const title = document.createElement('strong');
+    const content = document.createElement('p');
+    title.textContent = p.name;
+    content.textContent = p.message;
+    item.append(title, content);
+    container.appendChild(item);
   });
 }
+
 function addDanmaku(message) {
   const el = document.createElement('span');
   el.textContent = message;
@@ -217,15 +250,19 @@ function addDanmaku(message) {
   document.getElementById('danmaku').appendChild(el);
   setTimeout(() => el.remove(), 16000);
 }
+
 document.getElementById('showDanmaku').addEventListener('change', e => {
-  document.getElementById('danmaku').style.display = e.target.checked ? 'block' : 'none';
+  document.getElementById('danmaku').style.display =
+    e.target.checked ? 'block' : 'none';
 });
+
 function vote(button) {
   button.parentElement.querySelectorAll('button').forEach(b => {
     b.classList.add('secondary');
+    b.textContent = b.textContent.replace(' ✓','');
   });
   button.classList.remove('secondary');
-  button.textContent = button.textContent.replace(' ✓','') + ' ✓';
+  button.textContent += ' ✓';
 }
 </script>
 </body>
