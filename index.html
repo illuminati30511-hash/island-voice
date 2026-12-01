@@ -774,18 +774,59 @@ async function signIn() {
   showToast("登入成功");
 }
 
+
 async function signUp() {
-  if (!backendReady()) return showToast("請先設定 Supabase Publishable Key");
+  if (!backendReady()) {
+    return showToast("請先設定 Supabase Publishable Key");
+  }
 
   const email = $("authEmail")?.value.trim();
   const password = $("authPassword")?.value;
-  const invite = $("authInvite")?.value.trim();
+  const invite = $("authInvite")?.value.trim().toUpperCase();
+  const displayName = $("authDisplayName")?.value.trim() || "新會員";
 
-  if (!email || !password || !invite) return showToast("註冊需要 Email、密碼與邀請碼");
-  if (password.length < 6) return showToast("密碼至少需要 6 個字元");
+  if (!email || !password || !invite) {
+    return showToast("註冊需要 Email、密碼與邀請碼");
+  }
 
-  showToast("邀請碼驗證尚未接通，暫不開放正式註冊");
+  if (password.length < 6) {
+    return showToast("密碼至少需要 6 個字元");
+  }
+
+  showToast("正在驗證邀請碼並建立帳號…");
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          display_name: displayName,
+          invite_code: invite
+        }
+      }
+    });
+
+    if (error) {
+      console.error("註冊失敗：", error);
+      return showToast("註冊失敗：" + error.message);
+    }
+
+    if (data.session) {
+      currentUser = data.user;
+      await loadCurrentProfile();
+      updateAuthStatus();
+      closeModal();
+      return showToast("註冊成功，請等待會員審核");
+    }
+
+    showToast("帳號建立成功！請前往 Email 收取驗證信");
+  } catch (err) {
+    console.error("註冊發生錯誤：", err);
+    showToast("註冊發生錯誤：" + err.message);
+  }
 }
+
 
 async function signOut() {
   if (!backendReady()) return;
