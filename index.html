@@ -493,6 +493,9 @@ const IMAGE_TABLE = "backdrop_images";
 
 let supabaseClient = null;
 let currentUser = null;
+let currentProfile = null;
+let danmakuChannel = null;
+let danmakuSeenIds = new Set();
 let danmakuEnabled = true;
 let localMessages = [];
 let approvedImages = [];
@@ -571,18 +574,28 @@ function initSupabase() {
 
   try {
     supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,SUPABASE_ANON_KEY
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
     );
 
-    supabaseClient.auth.getSession().then(({data,error}) => {
-      if (error) console.error(error);
+    // 先建立即時訂閱，再載入近期紀錄，避免載入期間漏接新彈幕。
+    subscribeDanmaku();
+    loadRecentDanmaku();
+
+    supabaseClient.auth.getSession().then(async ({data,error}) => {
+      if (error) console.error("取得登入狀態失敗：", error);
       currentUser = data?.session?.user || null;
+      await loadCurrentProfileForDanmaku();
       updateAuthStatus();
     });
 
     supabaseClient.auth.onAuthStateChange((_event,session) => {
       currentUser = session?.user || null;
-      updateAuthStatus();
+      // 避免在 Supabase auth callback 內直接執行其他 Supabase 查詢。
+      setTimeout(async () => {
+        await loadCurrentProfileForDanmaku();
+        updateAuthStatus();
+      }, 0);
     });
 
     loadApprovedImages();
@@ -623,7 +636,7 @@ function addBullet(text) {
   setTimeout(() => bullet.remove(),23000);
 }
 
-function sendDanmaku(button) {
+async function sendDanmaku(button) {
   const input = $("danmakuInput");
   const text = input.value.trim();
   if (!text) return;
@@ -633,17 +646,128 @@ function sendDanmaku(button) {
     return;
   }
 
-  triggerBurst(button);
-  addBullet(text);
-  input.value = "";
+  if (!backendReady()) {
+    return showToast("目前無法連線基地資料庫，彈幕未送出");
+  }
 
-  addChatItem({
-    name:currentUser?.email || "訪客",
-    message:text,
-    time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})
-  });
+  if (!currentUser) {
+    return showToast("請先登入會員才能發送彈幕");
+  }
 
-  showToast("已發送");
+  try {
+    // 以資料庫會員資料為準，不接受前端自行指定會員編號或暱稱。
+    const {data:profile,error:profileError} = await supabaseClient
+      .from("profiles")
+      .select("id,member_no,display_name,status")
+      .eq("id",currentUser.id)
+      .single();
+
+    if (profileError) throw profileError;
+
+    currentProfile = profile;
+
+    if (profile.status !== "active") {
+      return showToast("會員尚未啟用，目前只能瀏覽彈幕");
+    }
+
+    const {data,error} = await supabaseClient
+      .from("danmaku")
+      .insert({
+        user_id:currentUser.id,
+        member_no:profile.member_no,
+        display_name:profile.display_name || profile.member_no,
+        content:text
+      })
+      .select("id,user_id,member_no,display_name,content,created_at")
+      .single();
+
+    if (error) throw error;
+
+    // INSERT 的 Realtime 事件也會送回本機；用 id 去重，避免顯示兩次。
+    showDanmakuRecord(data);
+    triggerBurst(button);
+    input.value = "";
+    showToast("彈幕已送出，其他會員可即時看見");
+  } catch(error) {
+    console.error("彈幕發送失敗：", error);
+    showToast("彈幕發送失敗：" + (error.message || "請稍後再試"));
+  }
+}
+
+/* 讀取登入者自己的會員資料，確認會員狀態 */
+async function loadCurrentProfileForDanmaku() {
+  currentProfile = null;
+  if (!supabaseClient || !currentUser) return;
+
+  try {
+    const {data,error} = await supabaseClient
+      .from("profiles")
+      .select("id,member_no,display_name,status,role")
+      .eq("id",currentUser.id)
+      .maybeSingle();
+
+    if (error) throw error;
+    currentProfile = data || null;
+  } catch(error) {
+    console.warn("會員資料載入失敗：", error.message);
+  }
+}
+
+/* 將資料庫彈幕顯示在目前裝置 */
+function showDanmakuRecord(record) {
+  if (!record || !record.id || danmakuSeenIds.has(record.id)) return;
+
+  danmakuSeenIds.add(record.id);
+  addBullet(record.content || "");
+}
+
+/* 載入最近 30 則公開彈幕 */
+async function loadRecentDanmaku() {
+  if (!backendReady()) return;
+
+  try {
+    const {data,error} = await supabaseClient
+      .from("danmaku")
+      .select("id,user_id,member_no,display_name,content,created_at")
+      .order("created_at",{ascending:false})
+      .limit(30);
+
+    if (error) throw error;
+
+    const records = (data || []).reverse();
+    records.forEach((record,index) => {
+      // 分批出現，避免重新整理時 30 則彈幕同時擠在畫面上。
+      setTimeout(() => showDanmakuRecord(record), index * 450);
+    });
+  } catch(error) {
+    console.error("近期彈幕載入失敗：", error);
+    $("systemStatus").textContent = "彈幕讀取異常";
+  }
+}
+
+/* 訂閱 Supabase Realtime：任何裝置新增彈幕時即時接收 */
+function subscribeDanmaku() {
+  if (!backendReady() || danmakuChannel) return;
+
+  danmakuChannel = supabaseClient
+    .channel("public-danmaku-live")
+    .on(
+      "postgres_changes",
+      {
+        event:"INSERT",
+        schema:"public",
+        table:"danmaku"
+      },
+      payload => showDanmakuRecord(payload.new)
+    )
+    .subscribe(status => {
+      if (status === "SUBSCRIBED") {
+        $("systemStatus").textContent = "彈幕即時連線中";
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        $("systemStatus").textContent = "彈幕連線異常";
+        console.warn("彈幕 Realtime 狀態：", status);
+      }
+    });
 }
 
 /* 彈幕開關 */
@@ -1175,14 +1299,7 @@ function escapeHTML(value) {
   }[char]));
 }
 
-/* 範例彈幕 */
-setInterval(() => {
-  if (Math.random() > .42) {
-    addBullet(sampleMessages[Math.floor(Math.random() * sampleMessages.length)]);
-  }
-},4200);
-
-/* 首次載入 */
+/* 首次載入：彈幕只顯示資料庫中的真實會員訊息，不再隨機產生假彈幕 */
 initSupabase();
 </script>
 </body>
