@@ -13,35 +13,33 @@
   --bg:#101316;
   --panel:#1b2125;
   --panel2:#242c31;
-  --panel3:#2c353b;
   --silver:#c7cdd0;
   --white:#edf0f1;
   --muted:#879197;
   --line:rgba(205,216,220,.16);
-  --accent:#aebbc1;
-  --danger:#bd7777;
-  --success:#8eaa9b;
+  --green:#43b879;
+  --red:#d65353;
   --shadow:0 18px 55px rgba(0,0,0,.38);
 }
-* { box-sizing:border-box; }
-html,body { margin:0; width:100%; min-height:100%; }
+* {box-sizing:border-box}
+html,body {margin:0;width:100%;min-height:100%}
 body {
   background:var(--bg);
   color:var(--white);
   font-family:Arial,"Noto Sans TC",sans-serif;
   overflow:hidden;
 }
-button,input,textarea,select { font:inherit; }
+button,input,textarea,select {font:inherit}
 button {
   color:var(--white);
   background:var(--panel2);
   border:1px solid var(--line);
   padding:9px 13px;
   cursor:pointer;
-  transition:.2s;
+  transition:background .2s,border-color .2s,transform .2s;
 }
-button:hover { background:#354047; border-color:#819097; }
-button:disabled { opacity:.45; cursor:not-allowed; }
+button:hover {background:#354047;border-color:#819097}
+button:active {transform:scale(.96)}
 input,textarea,select {
   color:var(--white);
   background:#111619;
@@ -51,451 +49,273 @@ input,textarea,select {
   width:100%;
   outline:none;
 }
-input:focus,textarea:focus,select:focus { border-color:#9aa9af; }
-textarea { resize:vertical; min-height:90px; }
-a { color:#c3d0d5; }
-.hidden { display:none !important; }
-.muted { color:var(--muted); }
-.small { font-size:12px; }
+input:focus,textarea:focus,select:focus {border-color:#9aa9af}
+textarea {resize:vertical;min-height:90px}
+a {color:#c3d0d5}
+.hidden {display:none!important}
+.muted {color:var(--muted)}
+.small {font-size:12px}
 .kicker {
-  color:#9ba9ae;
-  font-size:10px;
-  letter-spacing:2px;
-  text-transform:uppercase;
+  color:#9ba9ae;font-size:10px;letter-spacing:2px;text-transform:uppercase
 }
-.section-title {
-  font-size:17px;
-  font-weight:600;
-  letter-spacing:1px;
-}
-hr { border:0; border-top:1px solid var(--line); margin:15px 0; }
+.section-title {font-size:17px;font-weight:600;letter-spacing:1px}
+hr {border:0;border-top:1px solid var(--line);margin:15px 0}
 
 /* 頂部 */
 .topbar {
-  position:fixed;
-  z-index:20;
-  top:0; left:0; right:0;
-  height:58px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 22px;
-  background:rgba(15,19,22,.94);
-  border-bottom:1px solid var(--line);
-  backdrop-filter:blur(12px);
+  position:fixed;z-index:20;top:0;left:0;right:0;height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;background:rgba(15,19,22,.94);
+  border-bottom:1px solid var(--line);backdrop-filter:blur(12px)
 }
-.brand {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  font-size:14px;
-  letter-spacing:2px;
-  font-weight:bold;
+.brand {display:flex;align-items:center;gap:12px;font-size:14px;letter-spacing:2px;font-weight:bold}
+.brand-logo {
+  width:34px;height:34px;display:grid;place-items:center;
+  border:1px solid rgba(188,205,211,.55);
+  border-radius:50%;background:radial-gradient(circle,#26343a,#111719 72%);
+  box-shadow:0 0 12px rgba(139,176,185,.14);
 }
-.brand-mark {
-  width:29px;height:29px;
-  border:1px solid #aab5ba;
-  display:grid;
-  place-items:center;
-  color:#dce2e4;
-  font-size:13px;
-}
-.top-status {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  color:var(--muted);
-  font-size:11px;
-}
-.status-dot {
-  width:7px;height:7px;border-radius:50%;
-  background:#8eaa9b;
-  box-shadow:0 0 8px #8eaa9b;
-}
+.brand-logo svg {width:28px;height:28px}
+.top-status {display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}
+.status-dot {width:7px;height:7px;border-radius:50%;background:#8eaa9b;box-shadow:0 0 8px #8eaa9b}
 
 /* 跑馬燈 */
 .ticker {
-  position:fixed;
-  z-index:15;
-  top:58px;left:0;right:0;
-  height:34px;
-  display:flex;
-  align-items:center;
-  background:#20272b;
-  border-bottom:1px solid var(--line);
-  overflow:hidden;
+  position:fixed;z-index:15;top:58px;left:0;right:0;height:34px;
+  display:flex;align-items:center;background:#20272b;
+  border-bottom:1px solid var(--line);overflow:hidden
 }
 .ticker-label {
-  flex-shrink:0;
-  padding:0 14px;
-  height:100%;
-  display:flex;
-  align-items:center;
-  background:#333d43;
-  color:#e3e8e9;
-  font-size:10px;
-  letter-spacing:2px;
+  flex-shrink:0;padding:0 14px;height:100%;display:flex;align-items:center;
+  background:#333d43;color:#e3e8e9;font-size:10px;letter-spacing:2px
 }
-.ticker-track {
-  white-space:nowrap;
-  overflow:hidden;
-  flex:1;
-}
+.ticker-track {white-space:nowrap;overflow:hidden;flex:1}
 .ticker-content {
-  display:inline-block;
-  padding-left:100%;
-  animation:tickerMove 32s linear infinite;
-  font-size:12px;
-  color:#bdc6ca;
+  display:inline-block;padding-left:100%;animation:tickerMove 32s linear infinite;
+  font-size:12px;color:#bdc6ca
 }
-@keyframes tickerMove {
-  from { transform:translateX(0); }
-  to { transform:translateX(-100%); }
-}
+@keyframes tickerMove {from{transform:translateX(0)}to{transform:translateX(-100%)}}
 
 /* 主畫面 */
 .workspace {
-  position:fixed;
-  top:92px;bottom:76px;left:0;right:0;
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 310px;
+  position:fixed;top:92px;bottom:76px;left:0;right:0;
+  display:grid;grid-template-columns:minmax(0,1fr) 310px
 }
 .stage {
-  position:relative;
-  min-width:0;
-  overflow:hidden;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:
-    radial-gradient(ellipse at 50% 48%,rgba(115,132,140,.09),transparent 55%),
-    linear-gradient(135deg,#101518,#12171a 55%,#0d1114);
+  position:relative;min-width:0;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 48%,rgba(115,132,140,.09),transparent 55%),
+  linear-gradient(135deg,#101518,#12171a 55%,#0d1114)
 }
 .stage::before {
-  content:"";
-  position:absolute;inset:0;
-  opacity:.13;
-  background-image:
-    linear-gradient(rgba(180,195,200,.08) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(180,195,200,.08) 1px,transparent 1px);
-  background-size:48px 48px;
-  pointer-events:none;
+  content:"";position:absolute;inset:0;opacity:.13;pointer-events:none;
+  background-image:linear-gradient(rgba(180,195,200,.08) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(180,195,200,.08) 1px,transparent 1px);
+  background-size:48px 48px
 }
-.stage::after {
-  content:"";
-  position:absolute;inset:0;
-  pointer-events:none;
-  background:linear-gradient(90deg,transparent 49.9%,rgba(190,205,210,.04) 50%,transparent 50.1%);
-}
-.stage-heading {
-  position:absolute;
-  z-index:2;
-  top:25px;
-  left:30px;
-  pointer-events:none;
-}
+.stage-heading {position:absolute;z-index:2;top:25px;left:30px;pointer-events:none}
 .stage-heading h1 {
-  font-size:clamp(25px,4vw,43px);
-  font-weight:300;
-  letter-spacing:7px;
-  margin:7px 0;
+  font-size:clamp(25px,4vw,43px);font-weight:300;letter-spacing:7px;margin:7px 0
 }
-.stage-heading p {
-  font-size:11px;
-  letter-spacing:2px;
-  color:var(--muted);
-}
-.stage-center {
-  position:relative;
-  z-index:1;
-  text-align:center;
-  pointer-events:none;
-  opacity:.75;
-}
+.stage-heading p {font-size:11px;letter-spacing:2px;color:var(--muted)}
+.stage-center {position:relative;z-index:1;text-align:center;pointer-events:none;opacity:.82}
 .stage-center .symbol {
-  font-size:clamp(50px,8vw,90px);
-  font-weight:200;
-  color:rgba(195,207,211,.2);
+  font-size:clamp(34px,6vw,65px);font-weight:300;letter-spacing:13px;
+  color:rgba(195,207,211,.28);padding-left:13px
 }
-.stage-center p {
-  font-size:11px;
-  letter-spacing:4px;
-  color:#78858b;
-}
+.stage-center p {font-size:11px;letter-spacing:4px;color:#78858b}
 .backdrop {
-  position:absolute;
-  z-index:0;
-  inset:0;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
-  opacity:.3;
-  pointer-events:none;
+  position:absolute;z-index:0;inset:0;display:flex;align-items:center;
+  justify-content:center;overflow:hidden;opacity:.3;pointer-events:none
 }
-.backdrop img {
-  width:100%;height:100%;
-  object-fit:cover;
-  filter:grayscale(65%) brightness(.55);
-}
+.backdrop img {width:100%;height:100%;object-fit:cover;filter:grayscale(65%) brightness(.55)}
 .backdrop::after {
-  content:"";
-  position:absolute;inset:0;
-  background:linear-gradient(90deg,rgba(12,16,18,.8),rgba(12,16,18,.25),rgba(12,16,18,.8));
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(12,16,18,.8),rgba(12,16,18,.25),rgba(12,16,18,.8))
 }
-.danmaku-layer {
-  position:absolute;
-  z-index:4;
-  inset:0;
-  overflow:hidden;
-  pointer-events:none;
-}
+.danmaku-layer {position:absolute;z-index:4;inset:0;overflow:hidden;pointer-events:none}
 .bullet {
-  position:absolute;
-  white-space:nowrap;
-  font-size:clamp(13px,1.5vw,19px);
-  color:rgba(231,237,239,.83);
-  text-shadow:0 2px 7px #000;
-  animation:fly linear forwards;
+  position:absolute;white-space:nowrap;font-size:clamp(13px,1.5vw,19px);
+  color:rgba(231,237,239,.83);text-shadow:0 2px 7px #000;
+  animation:fly linear forwards
 }
-@keyframes fly {
-  from { transform:translateX(0); }
-  to { transform:translateX(-130vw); }
-}
+@keyframes fly {from{transform:translateX(0)}to{transform:translateX(-130vw)}}
 .stage-footer {
-  position:absolute;
-  z-index:5;
-  bottom:15px;left:20px;right:20px;
-  display:flex;
-  justify-content:space-between;
-  color:#758187;
-  font-size:10px;
-  letter-spacing:1px;
-  pointer-events:none;
+  position:absolute;z-index:5;bottom:15px;left:20px;right:20px;
+  display:flex;justify-content:space-between;color:#758187;font-size:10px;
+  letter-spacing:1px;pointer-events:none
 }
 
 /* 右側留言 */
 .chat-panel {
-  background:#171d21;
-  border-left:1px solid var(--line);
-  display:flex;
-  flex-direction:column;
-  min-height:0;
+  background:#171d21;border-left:1px solid var(--line);
+  display:flex;flex-direction:column;min-height:0
 }
 .panel-head {
-  padding:17px 17px 13px;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
+  padding:17px 17px 13px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between
 }
-.chat-list {
-  flex:1;
-  overflow-y:auto;
-  padding:13px;
-}
-.chat-item {
-  padding:11px 10px;
-  border-bottom:1px solid rgba(205,216,220,.09);
-}
+.chat-list {flex:1;overflow-y:auto;padding:13px}
+.chat-item {padding:11px 10px;border-bottom:1px solid rgba(205,216,220,.09)}
 .chat-meta {
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-  margin-bottom:7px;
-  font-size:10px;
-  color:var(--muted);
+  display:flex;justify-content:space-between;gap:8px;
+  margin-bottom:7px;font-size:10px;color:var(--muted)
 }
-.chat-name { color:#c4cdd0; }
-.chat-message {
-  font-size:13px;
-  line-height:1.6;
-  overflow-wrap:anywhere;
-}
-.chat-image {
-  max-width:100%;
-  max-height:130px;
-  margin-top:8px;
-  border:1px solid var(--line);
-}
-.chat-compose {
-  padding:12px;
-  border-top:1px solid var(--line);
-  display:flex;
-  gap:7px;
-}
-.chat-compose input { min-width:0; }
-.chat-compose button { flex-shrink:0; }
+.chat-name {color:#c4cdd0}
+.chat-message {font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.chat-compose {padding:12px;border-top:1px solid var(--line);display:flex;gap:7px}
+.chat-compose input {min-width:0}
+.chat-compose button {flex-shrink:0}
 
-/* 底部控制列 */
+/* 底部 */
 .bottom-bar {
-  position:fixed;
-  z-index:20;
-  left:0;right:0;bottom:0;
-  height:76px;
-  background:#171d21;
-  border-top:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:10px 18px;
+  position:fixed;z-index:20;left:0;right:0;bottom:0;height:76px;
+  background:#171d21;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:10px 18px
 }
-.bottom-left,.bottom-right {
-  display:flex;align-items:center;gap:8px;
+.bottom-left,.bottom-right {display:flex;align-items:center;gap:8px}
+.bottom-center {display:flex;align-items:center;gap:8px;width:min(470px,45vw)}
+.bottom-center input {min-width:0}
+.primary {background:#c1cbd0;color:#101518;border-color:#c1cbd0;font-weight:bold}
+.primary:hover {background:#e0e5e7;color:#101518}
+.icon-button {min-width:40px}
+
+/* 彈幕開關方塊 */
+.danmaku-control {display:flex;align-items:center;gap:8px}
+.danmaku-control span {font-size:12px;letter-spacing:1px}
+.state-square {
+  width:13px;height:13px;padding:0;border:0;border-radius:2px;
+  display:inline-block;vertical-align:middle;
+  box-shadow:0 0 9px currentColor
 }
-.bottom-center {
-  display:flex;align-items:center;gap:8px;
-  width:min(470px,45vw);
+.state-square.enabled {background:var(--green);color:var(--green)}
+.state-square.disabled {background:var(--red);color:var(--red)}
+
+/* 發送彩蛋特效 */
+.burst-layer {
+  position:fixed;z-index:90;inset:0;pointer-events:none;overflow:hidden
 }
-.bottom-center input { min-width:0; }
-.primary {
-  background:#c1cbd0;
-  color:#101518;
-  border-color:#c1cbd0;
-  font-weight:bold;
+.burst-particle {
+  position:absolute;width:7px;height:7px;border-radius:50%;
+  background:#dce7e9;box-shadow:0 0 10px #c5dce0;
+  animation:burstFly .75s ease-out forwards
 }
-.primary:hover { background:#e0e5e7;color:#101518; }
-.danger { color:#d6a0a0; }
-.icon-button { min-width:40px; }
+@keyframes burstFly {
+  0% {opacity:1;transform:translate(0,0) scale(1)}
+  70% {opacity:.9}
+  100% {opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1)}
+}
+.burst-ring {
+  position:absolute;width:18px;height:18px;border:1px solid #c7d7dc;
+  border-radius:50%;transform:translate(-50%,-50%);
+  animation:ringExpand .65s ease-out forwards
+}
+@keyframes ringExpand {
+  0% {opacity:.9;width:5px;height:5px}
+  100% {opacity:0;width:100px;height:100px}
+}
+.send-flash {animation:sendFlash .35s ease}
+@keyframes sendFlash {
+  0%{box-shadow:0 0 0 rgba(190,220,225,0)}
+  45%{box-shadow:0 0 22px rgba(190,220,225,.65)}
+  100%{box-shadow:0 0 0 rgba(190,220,225,0)}
+}
 
 /* 抽屜 */
 .drawer-shade {
-  position:fixed;z-index:40;inset:0;
-  background:rgba(0,0,0,.55);
-  opacity:0;pointer-events:none;
-  transition:.25s;
+  position:fixed;z-index:40;inset:0;background:rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:.25s
 }
-.drawer-shade.open { opacity:1;pointer-events:auto; }
+.drawer-shade.open {opacity:1;pointer-events:auto}
 .drawer {
-  position:fixed;z-index:41;
-  top:0;bottom:0;left:0;
-  width:min(350px,88vw);
-  background:#1a2125;
-  border-right:1px solid var(--line);
-  transform:translateX(-102%);
-  transition:.25s;
-  box-shadow:var(--shadow);
-  display:flex;flex-direction:column;
+  position:fixed;z-index:41;top:0;bottom:0;left:0;width:min(350px,88vw);
+  background:#1a2125;border-right:1px solid var(--line);
+  transform:translateX(-102%);transition:.25s;box-shadow:var(--shadow);
+  display:flex;flex-direction:column
 }
-.drawer.open { transform:translateX(0); }
+.drawer.open {transform:translateX(0)}
 .drawer-head {
-  padding:22px;
-  border-bottom:1px solid var(--line);
-  display:flex;justify-content:space-between;align-items:center;
+  padding:22px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center
 }
-.drawer-nav { padding:12px;overflow-y:auto; }
-.nav-group {
-  color:#77848a;
-  font-size:10px;
-  letter-spacing:2px;
-  padding:15px 10px 7px;
-}
+.drawer-nav {padding:12px;overflow-y:auto}
+.nav-group {color:#77848a;font-size:10px;letter-spacing:2px;padding:15px 10px 7px}
 .nav-button {
-  display:block;width:100%;
-  text-align:left;
-  background:transparent;
-  border:0;
+  display:block;width:100%;text-align:left;background:transparent;border:0;
   border-bottom:1px solid rgba(205,216,220,.07);
-  padding:13px 10px;
-  color:#cbd3d6;
-  font-size:13px;
+  padding:13px 10px;color:#cbd3d6;font-size:13px
 }
-.nav-button:hover { background:#2b3439; }
+.nav-button:hover {background:#2b3439}
 
 /* 彈窗 */
 .modal-bg {
-  position:fixed;z-index:60;inset:0;
-  background:rgba(0,0,0,.7);
-  display:none;
-  align-items:center;justify-content:center;
-  padding:18px;
+  position:fixed;z-index:60;inset:0;background:rgba(0,0,0,.7);
+  display:none;align-items:center;justify-content:center;padding:18px
 }
-.modal-bg.open { display:flex; }
+.modal-bg.open {display:flex}
 .modal {
-  width:min(680px,100%);
-  max-height:85vh;
-  overflow-y:auto;
-  background:#1c2428;
-  border:1px solid #59666d;
-  box-shadow:var(--shadow);
-  padding:23px;
+  width:min(680px,100%);max-height:85vh;overflow-y:auto;
+  background:#1c2428;border:1px solid #59666d;box-shadow:var(--shadow);padding:23px
 }
 .modal-head {
   display:flex;align-items:center;justify-content:space-between;
-  border-bottom:1px solid var(--line);
-  padding-bottom:14px;margin-bottom:18px;
+  border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px
 }
-.modal-head h2 { font-size:17px;letter-spacing:2px;font-weight:500;margin:0; }
-.modal-body { font-size:13px;line-height:1.8;color:#c2cbce; }
-.form-group { margin:14px 0; }
+.modal-head h2 {font-size:17px;letter-spacing:2px;font-weight:500;margin:0}
+.modal-body {font-size:13px;line-height:1.8;color:#c2cbce}
+.form-group {margin:14px 0}
 .form-group label {
-  display:block;font-size:11px;color:#a7b2b6;
-  margin-bottom:7px;letter-spacing:1px;
+  display:block;font-size:11px;color:#a7b2b6;margin-bottom:7px;letter-spacing:1px
 }
-.form-actions {
-  display:flex;gap:8px;justify-content:flex-end;margin-top:18px;
+.form-actions {display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.feature-card {background:#20292e;border:1px solid var(--line);padding:15px;margin:8px 0}
+.feature-card h3 {font-size:14px;font-weight:500;margin:0 0 8px}
+.feature-card p {color:var(--muted);font-size:11px;line-height:1.6;margin:0}
+.notice {
+  border-left:2px solid #aab8be;background:#222c31;
+  padding:11px 13px;color:#bdc8cc;font-size:12px;line-height:1.7
 }
-.card-grid {
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-  gap:10px;
-}
-.feature-card {
-  background:#20292e;border:1px solid var(--line);
-  padding:15px;min-height:110px;
-}
-.feature-card h3 { font-size:14px;font-weight:500;margin:0 0 8px; }
-.feature-card p { color:var(--muted);font-size:11px;line-height:1.6;margin:0; }
 .image-preview {
   width:100%;max-height:230px;object-fit:contain;
-  background:#101518;border:1px solid var(--line);margin-top:10px;
+  background:#101518;border:1px solid var(--line);margin-top:10px
 }
-.notice {
-  border-left:2px solid #aab8be;
-  background:#222c31;padding:11px 13px;
-  color:#bdc8cc;font-size:12px;line-height:1.7;
-}
+.range-row {display:flex;align-items:center;gap:14px}
+.range-row input {flex:1;padding:0;accent-color:#aebbc1}
+.range-value {min-width:50px;text-align:right;font-weight:bold;color:#d5dfe2}
 .toast {
   position:fixed;z-index:100;bottom:90px;left:50%;
-  transform:translateX(-50%);
-  background:#d1d9dc;color:#111719;
-  padding:10px 17px;font-size:12px;
-  box-shadow:var(--shadow);
-  opacity:0;pointer-events:none;transition:.2s;
+  transform:translateX(-50%);background:#d1d9dc;color:#111719;
+  padding:10px 17px;font-size:12px;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transition:.2s
 }
-.toast.show { opacity:1; }
+.toast.show {opacity:1}
 
 /* 手機版 */
 @media(max-width:760px) {
-  body { overflow:hidden; }
-  .topbar { padding:0 12px;height:52px; }
-  .ticker { top:52px;height:31px; }
-  .workspace {
-    top:83px;bottom:66px;
-    display:flex;flex-direction:column;
-  }
-  .stage { flex:1;min-height:0; }
-  .stage-heading { top:15px;left:15px; }
-  .stage-heading h1 { letter-spacing:4px;font-size:25px; }
-  .stage-heading p { font-size:9px; }
-  .chat-panel {
-    height:34%;min-height:145px;
-    border-left:0;border-top:1px solid var(--line);
-  }
-  .panel-head { padding:9px 12px; }
-  .chat-list { padding:5px 10px; }
-  .chat-item { padding:7px; }
-  .chat-compose { padding:7px; }
-  .bottom-bar { height:66px;padding:7px;gap:5px; }
-  .bottom-left,.bottom-right { gap:4px; }
-  .bottom-bar button { padding:8px;font-size:11px; }
-  .bottom-center { width:auto;flex:1;gap:4px; }
-  .bottom-center input { padding:9px 7px;font-size:12px; }
-  .bottom-center button { padding:9px 10px; }
-  .top-status { font-size:9px; }
-  .brand { font-size:12px; }
-  .brand-mark { width:25px;height:25px; }
-  .stage-footer { bottom:7px;left:10px;right:10px;font-size:8px; }
+  body {overflow:hidden}
+  .topbar {padding:0 12px;height:52px}
+  .ticker {top:52px;height:31px}
+  .workspace {top:83px;bottom:66px;display:flex;flex-direction:column}
+  .stage {flex:1;min-height:0}
+  .stage-heading {top:15px;left:15px}
+  .stage-heading h1 {letter-spacing:4px;font-size:25px}
+  .stage-heading p {font-size:9px}
+  .chat-panel {height:34%;min-height:145px;border-left:0;border-top:1px solid var(--line)}
+  .panel-head {padding:9px 12px}
+  .chat-list {padding:5px 10px}
+  .chat-item {padding:7px}
+  .chat-compose {padding:7px}
+  .bottom-bar {height:66px;padding:7px;gap:5px}
+  .bottom-left,.bottom-right {gap:4px}
+  .bottom-bar button {padding:8px;font-size:11px}
+  .bottom-center {width:auto;flex:1;gap:4px}
+  .bottom-center input {padding:9px 7px;font-size:12px}
+  .bottom-center button {padding:9px 10px}
+  .top-status {font-size:9px}
+  .brand {font-size:12px}
+  .brand-logo {width:29px;height:29px}
+  .stage-footer {bottom:7px;left:10px;right:10px;font-size:8px}
 }
 </style>
 </head>
@@ -504,7 +324,19 @@ hr { border:0; border-top:1px solid var(--line); margin:15px 0; }
 
 <header class="topbar">
   <div class="brand">
-    <div class="brand-mark">台</div>
+    <div class="brand-logo" title="台派基地徽章">
+      <!-- 台灣島、環形軌道與城市剪影徽章 -->
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="45" stroke="#91A7AE" stroke-width="1.5" opacity=".65"/>
+        <ellipse cx="50" cy="50" rx="37" ry="17" transform="rotate(-35 50 50)"
+          stroke="#8CA6AD" stroke-width="2" opacity=".8"/>
+        <path d="M52 18 L59 25 L57 33 L64 40 L60 48 L63 55 L56 63 L54 73 L47 82 L42 76 L43 67 L37 59 L40 50 L36 43 L43 35 L44 26 Z"
+          fill="#C4D1D5" stroke="#E2EAEC" stroke-width="1.5"/>
+        <path d="M22 67 V58 H27 V52 H32 V60 H37 V54 H41 V65"
+          stroke="#9FB1B6" stroke-width="2" opacity=".75"/>
+        <circle cx="77" cy="27" r="3" fill="#C8D8DC"/>
+      </svg>
+    </div>
     <span>台派基地</span>
     <span class="muted small">TAIWAN BASE</span>
   </div>
@@ -535,7 +367,7 @@ hr { border:0; border-top:1px solid var(--line); margin:15px 0; }
     </div>
 
     <div class="stage-center" id="stageCenter">
-      <div class="symbol">台</div>
+      <div class="symbol">台派基地</div>
       <p>TAIWAN · FREEDOM · DEMOCRACY</p>
     </div>
 
@@ -543,7 +375,7 @@ hr { border:0; border-top:1px solid var(--line); margin:15px 0; }
 
     <div class="stage-footer">
       <span id="backdropLabel">PUBLIC SQUARE / LIVE</span>
-      <span id="danmakuStatus">DANMAKU : ON</span>
+      <span id="danmakuStatus">彈幕：開啟</span>
     </div>
   </section>
 
@@ -553,19 +385,22 @@ hr { border:0; border-top:1px solid var(--line); margin:15px 0; }
         <div class="section-title">即時留言</div>
         <div class="kicker">Community Live Board</div>
       </div>
-      <span class="muted small" id="chatCount">0 則訊息</span>
+      <!-- 已移除 0 則訊息 -->
     </div>
 
     <div class="chat-list" id="chatList">
       <div class="chat-item">
-        <div class="chat-meta"><span class="chat-name">基地系統</span><span>系統訊息</span></div>
+        <div class="chat-meta">
+          <span class="chat-name">基地系統</span>
+          <span>系統訊息</span>
+        </div>
         <div class="chat-message">歡迎來到台派基地。訪客可以瀏覽公開內容。</div>
       </div>
     </div>
 
     <div class="chat-compose">
       <input id="chatInput" placeholder="輸入留言..." maxlength="300">
-      <button class="primary" onclick="sendMessage()">送出</button>
+      <button class="primary" onclick="sendMessage(this)">發送</button>
     </div>
   </aside>
 </main>
@@ -578,14 +413,19 @@ hr { border:0; border-top:1px solid var(--line); margin:15px 0; }
 
   <div class="bottom-center">
     <input id="danmakuInput" placeholder="留下你的想法..." maxlength="100">
-    <button class="primary" onclick="sendDanmaku()">發布</button>
+    <button class="primary" onclick="sendDanmaku(this)">發送</button>
   </div>
 
   <div class="bottom-right">
-    <button onclick="toggleDanmaku()" id="danmakuToggle">彈幕 ON</button>
+    <button class="danmaku-control" onclick="toggleDanmaku()" id="danmakuToggle">
+      <span>彈幕</span>
+      <i class="state-square enabled" id="danmakuSquare"></i>
+    </button>
     <button class="icon-button" onclick="openSettings()" title="設定">⚙</button>
   </div>
 </footer>
+
+<div class="burst-layer" id="burstLayer"></div>
 
 <!-- 功能抽屜 -->
 <div class="drawer-shade" id="drawerShade" onclick="closeDrawer()"></div>
@@ -599,7 +439,9 @@ hr { border:0; border-top:1px solid var(--line); margin:15px 0; }
   </div>
 
   <nav class="drawer-nav">
-    <div class="nav-group">基地資訊</div>
+    <div class="nav-group">認識基地</div>
+    <button class="nav-button" onclick="openModule('about')">關於台派基地</button>
+    <button class="nav-button" onclick="openModule('contact')">聯絡我們</button>
     <button class="nav-button" onclick="openModule('announcements')">基地公告</button>
     <button class="nav-button" onclick="openModule('news')">每日新聞中心</button>
 
@@ -607,7 +449,7 @@ hr { border:0; border-top:1px solid var(--line); margin:15px 0; }
     <button class="nav-button" onclick="openModule('issues')">公共議題</button>
     <button class="nav-button" onclick="openModule('proposals')">公民行動提案</button>
     <button class="nav-button" onclick="openModule('activities')">活動與參與紀錄</button>
-    <button class="nav-button" onclick="openModule('volunteers')">志工招募</button>
+    <button class="nav-button" onclick="openModule('volunteers')">志工招募專區</button>
 
     <div class="nav-group">社群功能</div>
     <button class="nav-button" onclick="openModule('images')">彈幕背板圖片投稿</button>
@@ -636,14 +478,9 @@ hr { border:0; border-top:1px solid var(--line); margin:15px 0; }
 <div class="toast" id="toast"></div>
 
 <script>
-/* =====================================================
-   台派基地前端設定
-   Supabase URL 已依專案 ID 填入。
-   請填入 Supabase Dashboard > Project Settings
-   > API Keys > Publishable key。
-   不要填入 service_role / Secret key。
-===================================================== */
-
+/* =========================
+   台派基地設定
+========================= */
 const SUPABASE_URL = "https://vlsvhjdlfveumzmuitvx.supabase.co";
 const SUPABASE_ANON_KEY = "請在這裡填入你的_Publishable_Key";
 
@@ -657,6 +494,7 @@ let localMessages = [];
 let approvedImages = [];
 let currentImageIndex = 0;
 let selectedUploadFile = null;
+
 let tickerAnnouncements = [
   "歡迎來到台派基地｜建立台灣主體性的公共交流空間",
   "基地功能持續建置中｜歡迎會員參與公共議題與公民提案",
@@ -680,9 +518,42 @@ function showToast(message) {
   toast.textContent = message;
   toast.classList.add("show");
   clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => toast.classList.remove("show"), 2600);
+  showToast.timer = setTimeout(() => toast.classList.remove("show"),2600);
 }
 
+/* 發送按鈕彩蛋：光環＋粒子爆散 */
+function triggerBurst(button) {
+  const rect = button.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const layer = $("burstLayer");
+
+  const ring = document.createElement("div");
+  ring.className = "burst-ring";
+  ring.style.left = x + "px";
+  ring.style.top = y + "px";
+  layer.appendChild(ring);
+  setTimeout(() => ring.remove(),700);
+
+  for (let i = 0; i < 18; i++) {
+    const particle = document.createElement("span");
+    particle.className = "burst-particle";
+    const angle = (Math.PI * 2 * i) / 18;
+    const distance = 35 + Math.random() * 45;
+    particle.style.left = x + "px";
+    particle.style.top = y + "px";
+    particle.style.setProperty("--dx",Math.cos(angle) * distance + "px");
+    particle.style.setProperty("--dy",Math.sin(angle) * distance + "px");
+    layer.appendChild(particle);
+    setTimeout(() => particle.remove(),800);
+  }
+
+  button.classList.remove("send-flash");
+  void button.offsetWidth;
+  button.classList.add("send-flash");
+}
+
+/* Supabase */
 function initSupabase() {
   if (!window.supabase || !SUPABASE_ANON_KEY ||
       SUPABASE_ANON_KEY.includes("請在這裡")) {
@@ -692,23 +563,22 @@ function initSupabase() {
 
   try {
     supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY
+      SUPABASE_URL,SUPABASE_ANON_KEY
     );
 
-    supabaseClient.auth.getSession().then(({data, error}) => {
+    supabaseClient.auth.getSession().then(({data,error}) => {
       if (error) console.error(error);
       currentUser = data?.session?.user || null;
       updateAuthStatus();
     });
 
-    supabaseClient.auth.onAuthStateChange((_event, session) => {
+    supabaseClient.auth.onAuthStateChange((_event,session) => {
       currentUser = session?.user || null;
       updateAuthStatus();
     });
 
     loadApprovedImages();
-  } catch (error) {
+  } catch(error) {
     console.error(error);
     showToast("Supabase 初始化失敗，請檢查設定");
   }
@@ -726,8 +596,7 @@ function backendReady() {
 
 /* 跑馬燈 */
 function renderTicker() {
-  $("tickerContent").textContent =
-    tickerAnnouncements.join("　　｜　　");
+  $("tickerContent").textContent = tickerAnnouncements.join("　　｜　　");
 }
 renderTicker();
 
@@ -743,44 +612,49 @@ function addBullet(text) {
   bullet.style.left = "100%";
   bullet.style.animationDuration = (12 + Math.random() * 9) + "s";
   layer.appendChild(bullet);
-
-  setTimeout(() => bullet.remove(), 23000);
+  setTimeout(() => bullet.remove(),23000);
 }
 
-function sendDanmaku() {
+function sendDanmaku(button) {
   const input = $("danmakuInput");
   const text = input.value.trim();
-
   if (!text) return;
+
   if (text.length > 100) {
     showToast("彈幕最多 100 個字");
     return;
   }
 
+  triggerBurst(button);
   addBullet(text);
   input.value = "";
+
   addChatItem({
-    name: currentUser?.email || "訪客",
-    message: text,
-    time: new Date().toLocaleTimeString("zh-TW", {
-      hour:"2-digit", minute:"2-digit"
-    })
+    name:currentUser?.email || "訪客",
+    message:text,
+    time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})
   });
 
-  showToast("彈幕已顯示");
+  showToast("已發送");
 }
 
+/* 彈幕開關 */
 function toggleDanmaku() {
   danmakuEnabled = !danmakuEnabled;
   $("danmakuLayer").style.display = danmakuEnabled ? "block" : "none";
-  $("danmakuToggle").textContent = danmakuEnabled ? "彈幕 ON" : "彈幕 OFF";
+
+  const square = $("danmakuSquare");
+  square.classList.toggle("enabled",danmakuEnabled);
+  square.classList.toggle("disabled",!danmakuEnabled);
+
   $("danmakuStatus").textContent =
-    danmakuEnabled ? "DANMAKU : ON" : "DANMAKU : OFF";
+    danmakuEnabled ? "彈幕：開啟" : "彈幕：關閉";
 }
 
-/* 即時留言：目前為前端展示，不會永久保存 */
+/* 即時留言：前端展示模式 */
 function addChatItem(item) {
   localMessages.push(item);
+
   const list = $("chatList");
   const div = document.createElement("div");
   div.className = "chat-item";
@@ -799,15 +673,13 @@ function addChatItem(item) {
   message.className = "chat-message";
   message.textContent = item.message;
 
-  meta.append(name, time);
-  div.append(meta, message);
+  meta.append(name,time);
+  div.append(meta,message);
   list.appendChild(div);
   list.scrollTop = list.scrollHeight;
-
-  $("chatCount").textContent = localMessages.length + " 則訊息";
 }
 
-function sendMessage() {
+function sendMessage(button) {
   const input = $("chatInput");
   const text = input.value.trim();
   if (!text) return;
@@ -817,23 +689,23 @@ function sendMessage() {
     return;
   }
 
+  triggerBurst(button);
+
   addChatItem({
-    name: currentUser?.email || "訪客",
+    name:currentUser?.email || "訪客",
     message:text,
-    time:new Date().toLocaleTimeString("zh-TW", {
-      hour:"2-digit",minute:"2-digit"
-    })
+    time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})
   });
 
   input.value = "";
-  showToast("留言已加入目前畫面");
+  showToast("已發送");
 }
 
-$("chatInput").addEventListener("keydown", e => {
-  if (e.key === "Enter") sendMessage();
+$("chatInput").addEventListener("keydown",e => {
+  if (e.key === "Enter") sendMessage(document.querySelector(".chat-compose button"));
 });
-$("danmakuInput").addEventListener("keydown", e => {
-  if (e.key === "Enter") sendDanmaku();
+$("danmakuInput").addEventListener("keydown",e => {
+  if (e.key === "Enter") sendDanmaku(document.querySelector(".bottom-center button"));
 });
 
 /* 抽屜 */
@@ -847,7 +719,7 @@ function closeDrawer() {
 }
 
 /* 彈窗 */
-function openModal(title, html) {
+function openModal(title,html) {
   $("modalTitle").textContent = title;
   $("modalBody").innerHTML = html;
   $("modalBg").classList.add("open");
@@ -859,78 +731,51 @@ function closeModal() {
 /* 會員登入 */
 function openAuth() {
   if (currentUser) {
-    openModal("會員帳號", `
+    openModal("會員帳號",`
       <p>目前登入帳號：${escapeHTML(currentUser.email || "")}</p>
       <div class="notice">會員註冊採邀請制，邀請碼由管理員人工核發。</div>
-      <div class="form-actions">
-        <button class="danger" onclick="signOut()">登出</button>
-      </div>
+      <div class="form-actions"><button onclick="signOut()">登出</button></div>
     `);
     return;
   }
 
-  openModal("會員登入／註冊", `
-    <div class="notice">
-      台派基地採 Email＋密碼登入。註冊需要邀請碼，並依基地規範進行會員審核。
-    </div>
-    <div class="form-group">
-      <label>Email</label>
-      <input id="authEmail" type="email" placeholder="輸入電子郵件">
-    </div>
-    <div class="form-group">
-      <label>密碼</label>
-      <input id="authPassword" type="password" placeholder="至少 6 個字元">
-    </div>
-    <div class="form-group">
-      <label>邀請碼（註冊時必填）</label>
-      <input id="authInvite" placeholder="輸入管理員核發的邀請碼">
-    </div>
+  openModal("會員登入／註冊",`
+    <div class="notice">台派基地採 Email＋密碼登入。註冊需要邀請碼，並依基地規範進行會員審核。</div>
+    <div class="form-group"><label>Email</label><input id="authEmail" type="email" placeholder="輸入電子郵件"></div>
+    <div class="form-group"><label>密碼</label><input id="authPassword" type="password" placeholder="至少 6 個字元"></div>
+    <div class="form-group"><label>邀請碼</label><input id="authInvite" placeholder="輸入管理員核發的邀請碼"></div>
     <div class="form-actions">
       <button onclick="signIn()">登入</button>
       <button class="primary" onclick="signUp()">註冊會員</button>
     </div>
-    <p class="muted small">尚未完成邀請碼資料表驗證；目前註冊按鈕只執行 Supabase Auth 註冊，不代表邀請碼已完成驗證。</p>
+    <p class="muted small">邀請碼驗證尚未接通，正式註冊暫不開放。</p>
   `);
 }
 
 async function signIn() {
-  if (!backendReady()) {
-    showToast("請先設定 Supabase Publishable Key");
-    return;
-  }
+  if (!backendReady()) return showToast("請先設定 Supabase Publishable Key");
 
   const email = $("authEmail")?.value.trim();
   const password = $("authPassword")?.value;
   if (!email || !password) return showToast("請輸入 Email 和密碼");
 
-  const {error} = await supabaseClient.auth.signInWithPassword({
-    email,password
-  });
-
+  const {error} = await supabaseClient.auth.signInWithPassword({email,password});
   if (error) return showToast(error.message);
+
   closeModal();
   showToast("登入成功");
 }
 
 async function signUp() {
-  if (!backendReady()) {
-    showToast("請先設定 Supabase Publishable Key");
-    return;
-  }
+  if (!backendReady()) return showToast("請先設定 Supabase Publishable Key");
 
   const email = $("authEmail")?.value.trim();
   const password = $("authPassword")?.value;
   const invite = $("authInvite")?.value.trim();
 
-  if (!email || !password || !invite) {
-    return showToast("註冊需要 Email、密碼與邀請碼");
-  }
-  if (password.length < 6) {
-    return showToast("密碼至少需要 6 個字元");
-  }
+  if (!email || !password || !invite) return showToast("註冊需要 Email、密碼與邀請碼");
+  if (password.length < 6) return showToast("密碼至少需要 6 個字元");
 
-  // 注意：此處尚未連接 invite_codes 驗證。
-  // 正式開放註冊前，必須先完成後端邀請碼驗證。
   showToast("邀請碼驗證尚未接通，暫不開放正式註冊");
 }
 
@@ -942,86 +787,112 @@ async function signOut() {
   showToast("已登出");
 }
 
-/* 各功能模組 */
+/* 功能模組 */
 function openModule(module) {
   closeDrawer();
 
   const modules = {
-    announcements: {
-      title:"基地公告",
+    about:{
+      title:"關於台派基地",
       body:`
-        <p>基地重要公告、規範更新與活動通知集中於此。</p>
-        <div class="notice">公告資料庫尚未接通，正式版本將支援公告發布、來源連結、按讚、留言與彈幕互動。</div>
+        <div class="kicker">ABOUT TAIWAN BASE</div>
+        <h3>讓理念聚集，讓行動發生。</h3>
+        <p>台派基地是一個以台灣主體性為核心的公共交流與公民參與平台。</p>
+        <p>我們希望讓關心台灣的人能夠交流資訊、討論公共議題、提出行動構想，並留下參與紀錄。</p>
+        <div class="notice">基地重視台灣民主、自由、人權、公共討論與公民參與。鼓勵以事實、資料與理性討論為基礎交流。</div>
       `
     },
-    news: {
+    contact:{
+      title:"聯絡我們",
+      body:`
+        <p>如果你有合作、媒體、平台問題或功能建議，可以透過以下表單聯繫基地。</p>
+        <div class="form-group"><label>聯絡主旨</label>
+          <select id="contactSubject">
+            <option>網站問題回報</option>
+            <option>合作提案</option>
+            <option>媒體聯繫</option>
+            <option>功能建議</option>
+            <option>其他事項</option>
+          </select>
+        </div>
+        <div class="form-group"><label>聯絡 Email（選填）</label><input id="contactEmail" type="email" placeholder="你的電子郵件"></div>
+        <div class="form-group"><label>訊息內容</label><textarea id="contactMessage" placeholder="請描述你的需求"></textarea></div>
+        <div class="form-actions"><button class="primary" onclick="submitContact()">送出聯絡訊息</button></div>
+        <p class="muted small">目前表單為前端介面，尚未連接寄信或資料庫服務。</p>
+      `
+    },
+    announcements:{
+      title:"基地公告",
+      body:`<p>基地重要公告、規範更新與活動通知集中於此。</p>
+      <div class="notice">正式版本將支援公告發布、來源連結、按讚、留言與彈幕互動。</div>`
+    },
+    news:{
       title:"每日新聞中心",
       body:`
         <p>每日新聞蒐集、AI 摘要、分類與原始來源連結。</p>
-        <div class="feature-card">
-          <h3>國際政治</h3>
-          <p>預計收錄 BBC 等可信國際媒體。</p>
-        </div>
-        <div class="feature-card">
-          <h3>台灣公共事務</h3>
-          <p>以台灣主體性與可信台灣新聞來源為優先。</p>
-        </div>
+        <div class="feature-card"><h3>國際政治</h3><p>優先收錄 BBC 等可信國際媒體。</p></div>
+        <div class="feature-card"><h3>台灣公共事務</h3><p>以台灣主體性與可信台灣新聞來源為優先。</p></div>
         <div class="notice">新聞自動蒐集、AI 摘要及排程需要後端排程與 AI 服務，尚未啟用。</div>
       `
     },
-    issues: {
+    issues:{
       title:"公共議題",
-      body:`
-        <p>建立公共議題討論空間，讓會員提出問題、整理資訊與交流觀點。</p>
-        <div class="notice">預計支援議題分類、討論留言、來源引用、檢舉及管理員審核。</div>
-      `
+      body:`<p>建立公共議題討論空間，讓會員提出問題、整理資訊與交流觀點。</p>
+      <div class="notice">預計支援議題分類、討論留言、來源引用、檢舉及管理員審核。</div>`
     },
-    proposals: {
+    proposals:{
       title:"公民行動提案",
-      body:`
-        <p>提出具體行動構想，讓社群討論可執行的參與方式。</p>
-        <div class="notice">提案欄位將包含主題、目標、執行方式、地點、風險評估與參與意願。</div>
-      `
+      body:`<p>提出具體行動構想，讓社群討論可執行的參與方式。</p>
+      <div class="notice">提案欄位將包含主題、目標、執行方式、地點、風險評估與參與意願。</div>`
     },
-    activities: {
+    activities:{
       title:"活動與參與紀錄",
+      body:`<p>記錄活動、公共參與及社群行動歷程。</p>
+      <div class="notice">正式版本預計支援文字或圖片提交，並由管理員審核後公開。</div>`
+    },
+    volunteers:{
+      title:"志工招募專區",
       body:`
-        <p>記錄活動、公共參與及社群行動歷程。</p>
-        <div class="notice">正式版本預計支援文字或圖片提交，並由管理員審核後公開。</div>
+        <div class="kicker">VOLUNTEER PROGRAM</div>
+        <p>台派基地志工專區，邀請願意投入時間的人，一起協助平台運作與公共參與。</p>
+        <div class="feature-card"><h3>社群管理</h3><p>協助社群秩序、留言整理與檢舉初步分類。</p></div>
+        <div class="feature-card"><h3>內容編輯</h3><p>協助新聞整理、資料查核、議題摘要與公告編輯。</p></div>
+        <div class="feature-card"><h3>活動協作</h3><p>協助活動資訊整理、參與紀錄與志工聯繫。</p></div>
+        <div class="notice">志工申請僅開放會員提交，申請資料預設不公開。</div>
+        <div class="form-group"><label>想參與的志工類別</label>
+          <select id="volunteerType">
+            <option>社群管理</option><option>內容編輯</option><option>活動協作</option><option>其他</option>
+          </select>
+        </div>
+        <div class="form-group"><label>簡單介紹你想協助的事情</label><textarea id="volunteerIntro"></textarea></div>
+        <button class="primary" onclick="submitVolunteer()">提交志工申請</button>
+        <p class="muted small">申請表介面已建立，正式資料送出與審核功能尚未接通。</p>
       `
     },
-    volunteers: {
-      title:"志工招募",
-      body:`
-        <p>志工申請僅開放會員提交，申請資料預設不公開。</p>
-        <div class="notice">志工招募與申請審核後端尚未接通。</div>
-      `
-    },
-    popular: {
+    popular:{
       title:"每日熱門話題",
-      body:`
-        <p>依據討論熱度整理每日熱門話題。</p>
-        <div class="notice">規劃每日排行，第一名話題最多延續七天。正式排名需要資料庫統計與排程。</div>
-      `
+      body:`<p>依據討論熱度整理每日熱門話題。</p>
+      <div class="notice">規劃每日排行，第一名話題最多延續七天。正式排名需要資料庫統計與排程。</div>`
     },
-    history: {
+    history:{
       title:"台灣歷史資料",
-      body:`
-        <p>整理台灣歷史、民主發展、公共記憶與相關資料來源。</p>
-        <div class="notice">資料內容與來源連結將由管理端維護。</div>
-      `
+      body:`<p>整理台灣歷史、民主發展、公共記憶與相關資料來源。</p>
+      <div class="notice">資料內容與來源連結將由管理端維護。</div>`
     },
-    report: {
+    report:{
       title:"檢舉與內容管理",
       body:`
-        <p>會員可檢舉不當內容，管理員依規範處理。</p>
-        <div class="notice">目前規劃檢舉門檻為當月會員數的 10%。此門檻尚未寫入後端判定。</div>
+        <p>會員可針對違反基地規範的內容提出檢舉，由管理員進行審核與處理。</p>
+        <div class="feature-card"><h3>檢舉處理項目</h3>
+          <p>人身攻擊、騷擾、惡意洗版、冒用身分、違法內容及其他違反社群規範的行為。</p>
+        </div>
+        <div class="notice">檢舉門檻與處理規則由管理員在管理後台調整。</div>
       `
     },
-    admin: {
+    admin:{
       title:"基地管理入口",
       body:`
-        <p>管理員功能預計包含：</p>
+        <p>管理員操作項目：</p>
         <ul>
           <li>會員審核與停權</li>
           <li>邀請碼核發與管理</li>
@@ -1031,6 +902,19 @@ function openModule(module) {
           <li>志工申請審核</li>
           <li>全站設定與資料管理</li>
         </ul>
+        <hr>
+        <h3>檢舉門檻設定</h3>
+        <p>調整檢舉門檻比例。當檢舉數達到設定比例時，觸發管理流程。</p>
+        <div class="form-group">
+          <label>檢舉門檻比例</label>
+          <div class="range-row">
+            <input id="reportThreshold" type="range" min="1" max="100" step="1" value="${getReportThreshold()}" oninput="updateThresholdLabel(this.value)">
+            <span class="range-value" id="thresholdValue">${getReportThreshold()}%</span>
+          </div>
+        </div>
+        <button class="primary" onclick="saveReportThreshold()">儲存檢舉門檻</button>
+        <p class="muted small">目前數值會暫存於此瀏覽器。正式管理設定仍需寫入資料庫，並限制只有管理員可修改。</p>
+        <hr>
         <div class="notice">管理權限必須由 Supabase RLS 與後端權限驗證，不能只靠前端隱藏按鈕。</div>
       `
     }
@@ -1041,41 +925,57 @@ function openModule(module) {
   if (module === "images") openImageModule();
 }
 
+/* 聯絡表單：目前不會真正寄出 */
+function submitContact() {
+  const subject = $("contactSubject")?.value;
+  const email = $("contactEmail")?.value.trim();
+  const message = $("contactMessage")?.value.trim();
+
+  if (!message) return showToast("請輸入訊息內容");
+  showToast("聯絡表單介面已完成，寄送功能尚未接通");
+}
+
+/* 志工申請：目前不會真正寫入資料庫 */
+function submitVolunteer() {
+  if (!currentUser) return showToast("請先登入會員");
+  const intro = $("volunteerIntro")?.value.trim();
+  if (!intro) return showToast("請填寫申請內容");
+  showToast("志工申請介面已完成，資料送出功能尚未接通");
+}
+
+/* 檢舉門檻拉桿 */
+function getReportThreshold() {
+  const value = Number(localStorage.getItem("tb_report_threshold"));
+  return Number.isFinite(value) && value >= 1 && value <= 100 ? value : 10;
+}
+function updateThresholdLabel(value) {
+  $("thresholdValue").textContent = value + "%";
+}
+function saveReportThreshold() {
+  const slider = $("reportThreshold");
+  if (!slider) return;
+  localStorage.setItem("tb_report_threshold",String(slider.value));
+  showToast("檢舉門檻已暫存為 " + slider.value + "%");
+}
+
 /* 圖片投稿與背板 */
 function openImageModule() {
-  openModal("彈幕背板圖片投稿", `
+  openModal("彈幕背板圖片投稿",`
     <p>會員可以投稿圖片。圖片通過管理員審核後，才會加入公開背板圖片池。</p>
-    <div class="notice">
-      圖片流程：會員投稿 → 管理員審核 → 公開圖片池 → 首頁輪播 → 會員彈幕與圖片關聯。
-    </div>
-
-    <div class="form-group">
-      <label>選擇圖片</label>
+    <div class="notice">圖片流程：會員投稿 → 管理員審核 → 公開圖片池 → 首頁輪播 → 會員彈幕與圖片關聯。</div>
+    <div class="form-group"><label>選擇圖片</label>
       <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewUpload(event)">
     </div>
-
     <img id="uploadPreview" class="image-preview hidden" alt="圖片預覽">
-
-    <div class="form-group">
-      <label>圖片說明</label>
+    <div class="form-group"><label>圖片說明</label>
       <textarea id="imageDescription" placeholder="簡單說明圖片內容或來源"></textarea>
     </div>
-
-    <div class="form-actions">
-      <button onclick="submitImage()">提交圖片審核</button>
-    </div>
-
+    <div class="form-actions"><button onclick="submitImage()">提交圖片審核</button></div>
     <hr>
     <div class="section-title">公開背板圖片</div>
-    <div id="approvedImageList" class="small muted" style="margin-top:10px">
-      尚未載入公開圖片。
-    </div>
-
-    <p class="muted small">
-      圖片格式：JPG、PNG、WebP。單張上限 5MB。請勿上傳侵權、個資或違法內容。
-    </p>
+    <div id="approvedImageList" class="small muted" style="margin-top:10px">尚未載入公開圖片。</div>
+    <p class="muted small">圖片格式：JPG、PNG、WebP。單張上限 5MB。請勿上傳侵權、個資或違法內容。</p>
   `);
-
   renderApprovedImageList();
 }
 
@@ -1083,13 +983,11 @@ function previewUpload(event) {
   const file = event.target.files?.[0];
   if (!file) return;
 
-  const allowed = ["image/jpeg","image/png","image/webp"];
-  if (!allowed.includes(file.type)) {
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
     showToast("只接受 JPG、PNG、WebP");
     event.target.value = "";
     return;
   }
-
   if (file.size > 5 * 1024 * 1024) {
     showToast("圖片不可超過 5MB");
     event.target.value = "";
@@ -1103,19 +1001,11 @@ function previewUpload(event) {
 }
 
 async function submitImage() {
-  if (!currentUser) {
-    showToast("請先登入會員");
-    return;
-  }
-
-  if (!backendReady()) {
-    showToast("請先完成 Supabase 設定");
-    return;
-  }
+  if (!currentUser) return showToast("請先登入會員");
+  if (!backendReady()) return showToast("請先完成 Supabase 設定");
 
   const file = selectedUploadFile;
   const description = $("imageDescription")?.value.trim() || "";
-
   if (!file) return showToast("請先選擇圖片");
 
   try {
@@ -1124,17 +1014,12 @@ async function submitImage() {
 
     const {error:uploadError} = await supabaseClient.storage
       .from(IMAGE_BUCKET)
-      .upload(path,file,{
-        cacheControl:"3600",
-        upsert:false,
-        contentType:file.type
-      });
+      .upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
 
     if (uploadError) throw uploadError;
 
     const {data:publicData} = supabaseClient.storage
-      .from(IMAGE_BUCKET)
-      .getPublicUrl(path);
+      .from(IMAGE_BUCKET).getPublicUrl(path);
 
     const {error:insertError} = await supabaseClient
       .from(IMAGE_TABLE)
@@ -1152,7 +1037,7 @@ async function submitImage() {
     showToast("圖片已提交，等待管理員審核");
     await loadApprovedImages();
     openImageModule();
-  } catch (error) {
+  } catch(error) {
     console.error(error);
     showToast("圖片上傳失敗：" + (error.message || "請檢查資料表與 Storage 設定"));
   }
@@ -1173,7 +1058,7 @@ async function loadApprovedImages() {
     approvedImages = data || [];
     renderApprovedImageList();
     showCurrentBackdrop();
-  } catch (error) {
+  } catch(error) {
     console.warn("圖片清單載入失敗",error.message);
   }
 }
@@ -1203,7 +1088,6 @@ function renderApprovedImageList() {
 
 function showCurrentBackdrop() {
   if (!approvedImages.length) return;
-
   const item = approvedImages[currentImageIndex % approvedImages.length];
   if (!item?.public_url) return;
 
@@ -1215,7 +1099,6 @@ function showCurrentBackdrop() {
   $("backdropLabel").textContent = "PUBLIC IMAGE / " + (currentImageIndex + 1);
 }
 
-/* 背板圖片輪播 */
 setInterval(() => {
   if (approvedImages.length > 1) {
     currentImageIndex = (currentImageIndex + 1) % approvedImages.length;
@@ -1225,21 +1108,17 @@ setInterval(() => {
 
 /* 個人設定 */
 function openSettings() {
-  openModal("基地設定", `
-    <div class="form-group">
-      <label>彈幕顯示</label>
+  openModal("基地設定",`
+    <div class="form-group"><label>彈幕顯示</label>
       <button onclick="toggleDanmaku()">切換彈幕開關</button>
     </div>
-    <div class="form-group">
-      <label>會員暱稱</label>
+    <div class="form-group"><label>會員暱稱</label>
       <input id="nicknameInput" placeholder="輸入想使用的暱稱" maxlength="20">
       <p class="muted small">暱稱每 60 天可修改一次。正式限制需由資料庫記錄上次修改時間。</p>
       <button onclick="saveNickname()">儲存暱稱</button>
     </div>
     <hr>
-    <div class="notice">
-      基地不要求會員公開真實姓名。請勿在公開留言中張貼個人敏感資料。
-    </div>
+    <div class="notice">基地不要求會員公開真實姓名。請勿在公開留言中張貼個人敏感資料。</div>
   `);
 }
 
@@ -1247,34 +1126,26 @@ function saveNickname() {
   const value = $("nicknameInput")?.value.trim();
   if (!value) return showToast("請輸入暱稱");
   if (value.length > 20) return showToast("暱稱最多 20 個字");
-
   localStorage.setItem("tb_nickname",value);
   showToast("暱稱已暫存於此瀏覽器");
 }
 
 /* HTML 文字安全處理 */
 function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
+  return String(value).replace(/[&<>"']/g,char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
   }[char]));
 }
 
 /* 範例彈幕 */
 setInterval(() => {
   if (Math.random() > .42) {
-    addBullet(sampleMessages[
-      Math.floor(Math.random() * sampleMessages.length)
-    ]);
+    addBullet(sampleMessages[Math.floor(Math.random() * sampleMessages.length)]);
   }
 },4200);
 
 /* 首次載入 */
 initSupabase();
-
 </script>
 </body>
 </html>
