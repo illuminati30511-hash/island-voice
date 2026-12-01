@@ -55,9 +55,7 @@ a {color:#c3d0d5}
 .hidden {display:none!important}
 .muted {color:var(--muted)}
 .small {font-size:12px}
-.kicker {
-  color:#9ba9ae;font-size:10px;letter-spacing:2px;text-transform:uppercase
-}
+.kicker {color:#9ba9ae;font-size:10px;letter-spacing:2px;text-transform:uppercase}
 .section-title {font-size:17px;font-weight:600;letter-spacing:1px}
 hr {border:0;border-top:1px solid var(--line);margin:15px 0}
 
@@ -70,12 +68,12 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
 }
 .brand {display:flex;align-items:center;gap:12px;font-size:14px;letter-spacing:2px;font-weight:bold}
 .brand-logo {
-  width:34px;height:34px;display:grid;place-items:center;
-  border:1px solid rgba(188,205,211,.55);
-  border-radius:50%;background:radial-gradient(circle,#26343a,#111719 72%);
-  box-shadow:0 0 12px rgba(139,176,185,.14);
+  width:34px;height:34px;
+  flex-shrink:0;
+  /* 徽章位置保留空白 */
+  border:0;
+  background:transparent;
 }
-.brand-logo svg {width:28px;height:28px}
 .top-status {display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}
 .status-dot {width:7px;height:7px;border-radius:50%;background:#8eaa9b;box-shadow:0 0 8px #8eaa9b}
 
@@ -163,9 +161,30 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
 }
 .chat-name {color:#c4cdd0}
 .chat-message {font-size:13px;line-height:1.6;overflow-wrap:anywhere}
-.chat-compose {padding:12px;border-top:1px solid var(--line);display:flex;gap:7px}
-.chat-compose input {min-width:0}
-.chat-compose button {flex-shrink:0}
+.chat-compose {
+  padding:12px;border-top:1px solid var(--line);
+  display:flex;gap:7px;align-items:center
+}
+
+/* 統一兩組輸入列的高度 */
+.chat-compose input,
+.bottom-center input {
+  height:42px;
+  min-height:42px;
+  padding:0 12px;
+  line-height:40px;
+}
+.chat-compose button,
+.bottom-center button {
+  height:42px;
+  min-height:42px;
+  padding:0 17px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+  line-height:1;
+}
 
 /* 底部 */
 .bottom-bar {
@@ -175,7 +194,10 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
   gap:10px;padding:10px 18px
 }
 .bottom-left,.bottom-right {display:flex;align-items:center;gap:8px}
-.bottom-center {display:flex;align-items:center;gap:8px;width:min(470px,45vw)}
+.bottom-center {
+  display:flex;align-items:center;gap:8px;
+  width:min(470px,45vw)
+}
 .bottom-center input {min-width:0}
 .primary {background:#c1cbd0;color:#101518;border-color:#c1cbd0;font-weight:bold}
 .primary:hover {background:#e0e5e7;color:#101518}
@@ -186,13 +208,12 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
 .danmaku-control span {font-size:12px;letter-spacing:1px}
 .state-square {
   width:13px;height:13px;padding:0;border:0;border-radius:2px;
-  display:inline-block;vertical-align:middle;
-  box-shadow:0 0 9px currentColor
+  display:inline-block;vertical-align:middle
 }
-.state-square.enabled {background:var(--green);color:var(--green)}
-.state-square.disabled {background:var(--red);color:var(--red)}
+.state-square.enabled {background:var(--green);box-shadow:0 0 9px var(--green)}
+.state-square.disabled {background:var(--red);box-shadow:0 0 9px var(--red)}
 
-/* 發送彩蛋特效 */
+/* 發送按鈕彩蛋 */
 .burst-layer {
   position:fixed;z-index:90;inset:0;pointer-events:none;overflow:hidden
 }
@@ -310,11 +331,13 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
   .bottom-left,.bottom-right {gap:4px}
   .bottom-bar button {padding:8px;font-size:11px}
   .bottom-center {width:auto;flex:1;gap:4px}
-  .bottom-center input {padding:9px 7px;font-size:12px}
-  .bottom-center button {padding:9px 10px}
+  .bottom-center input {padding:0 7px;font-size:12px}
+  .bottom-center button {padding:0 12px}
+  .chat-compose input,.bottom-center input {height:40px;min-height:40px}
+  .chat-compose button,.bottom-center button {height:40px;min-height:40px}
   .top-status {font-size:9px}
   .brand {font-size:12px}
-  .brand-logo {width:29px;height:29px}
+  .brand-logo {width:34px;height:29px}
   .stage-footer {bottom:7px;left:10px;right:10px;font-size:8px}
 }
 </style>
@@ -324,19 +347,7 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
 
 <header class="topbar">
   <div class="brand">
-    <div class="brand-logo" title="台派基地徽章">
-      <!-- 台灣島、環形軌道與城市剪影徽章 -->
-      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="50" cy="50" r="45" stroke="#91A7AE" stroke-width="1.5" opacity=".65"/>
-        <ellipse cx="50" cy="50" rx="37" ry="17" transform="rotate(-35 50 50)"
-          stroke="#8CA6AD" stroke-width="2" opacity=".8"/>
-        <path d="M52 18 L59 25 L57 33 L64 40 L60 48 L63 55 L56 63 L54 73 L47 82 L42 76 L43 67 L37 59 L40 50 L36 43 L43 35 L44 26 Z"
-          fill="#C4D1D5" stroke="#E2EAEC" stroke-width="1.5"/>
-        <path d="M22 67 V58 H27 V52 H32 V60 H37 V54 H41 V65"
-          stroke="#9FB1B6" stroke-width="2" opacity=".75"/>
-        <circle cx="77" cy="27" r="3" fill="#C8D8DC"/>
-      </svg>
-    </div>
+    <div class="brand-logo" aria-hidden="true"></div>
     <span>台派基地</span>
     <span class="muted small">TAIWAN BASE</span>
   </div>
@@ -385,7 +396,6 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
         <div class="section-title">即時留言</div>
         <div class="kicker">Community Live Board</div>
       </div>
-      <!-- 已移除 0 則訊息 -->
     </div>
 
     <div class="chat-list" id="chatList">
@@ -427,7 +437,6 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
 
 <div class="burst-layer" id="burstLayer"></div>
 
-<!-- 功能抽屜 -->
 <div class="drawer-shade" id="drawerShade" onclick="closeDrawer()"></div>
 <aside class="drawer" id="drawer">
   <div class="drawer-head">
@@ -464,7 +473,6 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
   </nav>
 </aside>
 
-<!-- 共用彈窗 -->
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
   <div class="modal">
     <div class="modal-head">
@@ -478,12 +486,8 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
 <div class="toast" id="toast"></div>
 
 <script>
-/* =========================
-   台派基地設定
-========================= */
 const SUPABASE_URL = "https://vlsvhjdlfveumzmuitvx.supabase.co";
 const SUPABASE_ANON_KEY = "請在這裡填入你的_Publishable_Key";
-
 const IMAGE_BUCKET = "danmaku-images";
 const IMAGE_TABLE = "backdrop_images";
 
@@ -523,6 +527,8 @@ function showToast(message) {
 
 /* 發送按鈕彩蛋：光環＋粒子爆散 */
 function triggerBurst(button) {
+  if (!button) return;
+
   const rect = button.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
@@ -540,10 +546,12 @@ function triggerBurst(button) {
     particle.className = "burst-particle";
     const angle = (Math.PI * 2 * i) / 18;
     const distance = 35 + Math.random() * 45;
+
     particle.style.left = x + "px";
     particle.style.top = y + "px";
     particle.style.setProperty("--dx",Math.cos(angle) * distance + "px");
     particle.style.setProperty("--dy",Math.sin(angle) * distance + "px");
+
     layer.appendChild(particle);
     setTimeout(() => particle.remove(),800);
   }
@@ -808,16 +816,13 @@ function openModule(module) {
         <p>如果你有合作、媒體、平台問題或功能建議，可以透過以下表單聯繫基地。</p>
         <div class="form-group"><label>聯絡主旨</label>
           <select id="contactSubject">
-            <option>網站問題回報</option>
-            <option>合作提案</option>
-            <option>媒體聯繫</option>
-            <option>功能建議</option>
-            <option>其他事項</option>
+            <option>網站問題回報</option><option>合作提案</option>
+            <option>媒體聯繫</option><option>功能建議</option><option>其他事項</option>
           </select>
         </div>
         <div class="form-group"><label>聯絡 Email（選填）</label><input id="contactEmail" type="email" placeholder="你的電子郵件"></div>
         <div class="form-group"><label>訊息內容</label><textarea id="contactMessage" placeholder="請描述你的需求"></textarea></div>
-        <div class="form-actions"><button class="primary" onclick="submitContact()">送出聯絡訊息</button></div>
+        <div class="form-actions"><button class="primary" onclick="submitContact()">發送聯絡訊息</button></div>
         <p class="muted small">目前表單為前端介面，尚未連接寄信或資料庫服務。</p>
       `
     },
@@ -894,12 +899,9 @@ function openModule(module) {
       body:`
         <p>管理員操作項目：</p>
         <ul>
-          <li>會員審核與停權</li>
-          <li>邀請碼核發與管理</li>
-          <li>公告、議題與提案管理</li>
-          <li>圖片投稿審核與下架</li>
-          <li>檢舉案件處理</li>
-          <li>志工申請審核</li>
+          <li>會員審核與停權</li><li>邀請碼核發與管理</li>
+          <li>公告、議題與提案管理</li><li>圖片投稿審核與下架</li>
+          <li>檢舉案件處理</li><li>志工申請審核</li>
           <li>全站設定與資料管理</li>
         </ul>
         <hr>
@@ -925,17 +927,12 @@ function openModule(module) {
   if (module === "images") openImageModule();
 }
 
-/* 聯絡表單：目前不會真正寄出 */
 function submitContact() {
-  const subject = $("contactSubject")?.value;
-  const email = $("contactEmail")?.value.trim();
   const message = $("contactMessage")?.value.trim();
-
   if (!message) return showToast("請輸入訊息內容");
   showToast("聯絡表單介面已完成，寄送功能尚未接通");
 }
 
-/* 志工申請：目前不會真正寫入資料庫 */
 function submitVolunteer() {
   if (!currentUser) return showToast("請先登入會員");
   const intro = $("volunteerIntro")?.value.trim();
