@@ -1,0 +1,1613 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101316">
+<title>台派基地 | TAIWAN BASE · R9</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg:#101316;
+  --panel:#1b2125;
+  --panel2:#242c31;
+  --silver:#c7cdd0;
+  --white:#edf0f1;
+  --muted:#879197;
+  --line:rgba(205,216,220,.16);
+  --green:#43b879;
+  --red:#d65353;
+  --shadow:0 18px 55px rgba(0,0,0,.38);
+}
+* {box-sizing:border-box}
+html,body {margin:0;width:100%;min-height:100%}
+body {
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial,"Noto Sans TC",sans-serif;
+  overflow:hidden;
+}
+button,input,textarea,select {font:inherit}
+button {
+  color:var(--white);
+  background:var(--panel2);
+  border:1px solid var(--line);
+  padding:9px 13px;
+  cursor:pointer;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+button:hover {background:#354047;border-color:#819097}
+button:active {transform:scale(.96)}
+input,textarea,select {
+  color:var(--white);
+  background:#111619;
+  border:1px solid var(--line);
+  border-radius:3px;
+  padding:11px;
+  width:100%;
+  outline:none;
+}
+input:focus,textarea:focus,select:focus {border-color:#9aa9af}
+textarea {resize:vertical;min-height:90px}
+a {color:#c3d0d5}
+.hidden {display:none!important}
+.muted {color:var(--muted)}
+.small {font-size:12px}
+.kicker {color:#9ba9ae;font-size:10px;letter-spacing:2px;text-transform:uppercase}
+.section-title {font-size:17px;font-weight:600;letter-spacing:1px}
+hr {border:0;border-top:1px solid var(--line);margin:15px 0}
+
+/* 頂部 */
+.topbar {
+  position:fixed;z-index:20;top:0;left:0;right:0;height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;background:rgba(15,19,22,.94);
+  border-bottom:1px solid var(--line);backdrop-filter:blur(12px)
+}
+.brand {display:flex;align-items:center;gap:12px;font-size:14px;letter-spacing:2px;font-weight:bold}
+.brand-logo {
+  width:34px;height:34px;
+  flex-shrink:0;
+  /* 徽章位置保留空白 */
+  border:0;
+  background:transparent;
+}
+.top-status {display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}
+.status-dot {width:7px;height:7px;border-radius:50%;background:#8eaa9b;box-shadow:0 0 8px #8eaa9b}
+
+/* 跑馬燈 */
+.ticker {
+  position:fixed;z-index:15;top:58px;left:0;right:0;height:34px;
+  display:flex;align-items:center;background:#20272b;
+  border-bottom:1px solid var(--line);overflow:hidden
+}
+.ticker-label {
+  flex-shrink:0;padding:0 14px;height:100%;display:flex;align-items:center;
+  background:#333d43;color:#e3e8e9;font-size:10px;letter-spacing:2px
+}
+.ticker-track {white-space:nowrap;overflow:hidden;flex:1}
+.ticker-content {
+  display:inline-block;padding-left:100%;animation:tickerMove 32s linear infinite;
+  font-size:12px;color:#bdc6ca
+}
+@keyframes tickerMove {from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+/* 主畫面 */
+.workspace {
+  position:fixed;top:92px;bottom:76px;left:0;right:0;
+  display:grid;grid-template-columns:minmax(0,1fr) 310px
+}
+.stage {
+  position:relative;min-width:0;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 48%,rgba(115,132,140,.09),transparent 55%),
+  linear-gradient(135deg,#101518,#12171a 55%,#0d1114)
+}
+.stage::before {
+  content:"";position:absolute;inset:0;opacity:.13;pointer-events:none;
+  background-image:linear-gradient(rgba(180,195,200,.08) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(180,195,200,.08) 1px,transparent 1px);
+  background-size:48px 48px
+}
+.stage-heading {position:absolute;z-index:2;top:25px;left:30px;pointer-events:none}
+.stage-heading h1 {
+  font-size:clamp(25px,4vw,43px);font-weight:300;letter-spacing:7px;margin:7px 0
+}
+.stage-heading p {font-size:11px;letter-spacing:2px;color:var(--muted)}
+.stage-center {position:relative;z-index:1;text-align:center;pointer-events:none;opacity:.82}
+.stage-center .symbol {
+  font-size:clamp(34px,6vw,65px);font-weight:300;letter-spacing:13px;
+  color:rgba(195,207,211,.28);padding-left:13px
+}
+.stage-center p {font-size:11px;letter-spacing:4px;color:#78858b}
+.backdrop {
+  position:absolute;z-index:0;inset:0;display:flex;align-items:center;
+  justify-content:center;overflow:hidden;opacity:.3;pointer-events:none
+}
+.backdrop img {width:100%;height:100%;object-fit:cover;filter:grayscale(65%) brightness(.55)}
+.backdrop::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(12,16,18,.8),rgba(12,16,18,.25),rgba(12,16,18,.8))
+}
+.danmaku-layer {position:absolute;z-index:4;inset:0;overflow:hidden;pointer-events:none}
+.bullet {
+  position:absolute;white-space:nowrap;font-size:clamp(13px,1.5vw,19px);
+  color:rgba(231,237,239,.83);text-shadow:0 2px 7px #000;
+  animation:fly linear forwards
+}
+@keyframes fly {from{transform:translateX(0)}to{transform:translateX(-130vw)}}
+.stage-footer {
+  position:absolute;z-index:5;bottom:15px;left:20px;right:20px;
+  display:flex;justify-content:space-between;color:#758187;font-size:10px;
+  letter-spacing:1px;pointer-events:none
+}
+
+/* 右側留言 */
+.chat-panel {
+  background:#171d21;border-left:1px solid var(--line);
+  display:flex;flex-direction:column;min-height:0
+}
+.panel-head {
+  padding:17px 17px 13px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between
+}
+.chat-list {flex:1;overflow-y:auto;padding:13px}
+.chat-item {padding:11px 10px;border-bottom:1px solid rgba(205,216,220,.09)}
+.chat-meta {
+  display:flex;justify-content:space-between;gap:8px;
+  margin-bottom:7px;font-size:10px;color:var(--muted)
+}
+.chat-name {color:#c4cdd0}
+.chat-message {font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.chat-compose {
+  padding:12px;border-top:1px solid var(--line);
+  display:flex;gap:7px;align-items:center
+}
+
+/* 統一兩組輸入列的高度 */
+.chat-compose input,
+.bottom-center input {
+  height:42px;
+  min-height:42px;
+  padding:0 12px;
+  line-height:40px;
+}
+.chat-compose button,
+.bottom-center button {
+  height:42px;
+  min-height:42px;
+  padding:0 17px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+  line-height:1;
+}
+
+/* 底部 */
+.bottom-bar {
+  position:fixed;z-index:20;left:0;right:0;bottom:0;height:76px;
+  background:#171d21;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:10px 18px
+}
+.bottom-left,.bottom-right {display:flex;align-items:center;gap:8px}
+.bottom-center {
+  display:flex;align-items:center;gap:8px;
+  width:min(470px,45vw)
+}
+.bottom-center input {min-width:0}
+.primary {background:#c1cbd0;color:#101518;border-color:#c1cbd0;font-weight:bold}
+.primary:hover {background:#e0e5e7;color:#101518}
+.icon-button {min-width:40px}
+
+/* 彈幕開關方塊 */
+.danmaku-control {display:flex;align-items:center;gap:8px}
+.danmaku-control span {font-size:12px;letter-spacing:1px}
+.state-square {
+  width:13px;height:13px;padding:0;border:0;border-radius:2px;
+  display:inline-block;vertical-align:middle
+}
+.state-square.enabled {background:var(--green);box-shadow:0 0 9px var(--green)}
+.state-square.disabled {background:var(--red);box-shadow:0 0 9px var(--red)}
+
+/* 發送按鈕彩蛋 */
+.burst-layer {
+  position:fixed;z-index:90;inset:0;pointer-events:none;overflow:hidden
+}
+.burst-particle {
+  position:absolute;width:7px;height:7px;border-radius:50%;
+  background:#dce7e9;box-shadow:0 0 10px #c5dce0;
+  animation:burstFly .75s ease-out forwards
+}
+@keyframes burstFly {
+  0% {opacity:1;transform:translate(0,0) scale(1)}
+  70% {opacity:.9}
+  100% {opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1)}
+}
+.burst-ring {
+  position:absolute;width:18px;height:18px;border:1px solid #c7d7dc;
+  border-radius:50%;transform:translate(-50%,-50%);
+  animation:ringExpand .65s ease-out forwards
+}
+@keyframes ringExpand {
+  0% {opacity:.9;width:5px;height:5px}
+  100% {opacity:0;width:100px;height:100px}
+}
+.send-flash {animation:sendFlash .35s ease}
+@keyframes sendFlash {
+  0%{box-shadow:0 0 0 rgba(190,220,225,0)}
+  45%{box-shadow:0 0 22px rgba(190,220,225,.65)}
+  100%{box-shadow:0 0 0 rgba(190,220,225,0)}
+}
+
+/* 抽屜 */
+.drawer-shade {
+  position:fixed;z-index:40;inset:0;background:rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:.25s
+}
+.drawer-shade.open {opacity:1;pointer-events:auto}
+.drawer {
+  position:fixed;z-index:41;top:0;bottom:0;left:0;width:min(350px,88vw);
+  background:#1a2125;border-right:1px solid var(--line);
+  transform:translateX(-102%);transition:.25s;box-shadow:var(--shadow);
+  display:flex;flex-direction:column
+}
+.drawer.open {transform:translateX(0)}
+.drawer-head {
+  padding:22px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center
+}
+.drawer-nav {padding:12px;overflow-y:auto}
+.nav-group {color:#77848a;font-size:10px;letter-spacing:2px;padding:15px 10px 7px}
+.nav-button {
+  display:block;width:100%;text-align:left;background:transparent;border:0;
+  border-bottom:1px solid rgba(205,216,220,.07);
+  padding:13px 10px;color:#cbd3d6;font-size:13px
+}
+.nav-button:hover {background:#2b3439}
+
+/* 彈窗 */
+.modal-bg {
+  position:fixed;z-index:60;inset:0;background:rgba(0,0,0,.7);
+  display:none;align-items:center;justify-content:center;padding:18px
+}
+.modal-bg.open {display:flex}
+.modal {
+  width:min(680px,100%);max-height:85vh;overflow-y:auto;
+  background:#1c2428;border:1px solid #59666d;box-shadow:var(--shadow);padding:23px
+}
+.modal-head {
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px
+}
+.modal-head h2 {font-size:17px;letter-spacing:2px;font-weight:500;margin:0}
+.modal-body {font-size:13px;line-height:1.8;color:#c2cbce}
+.form-group {margin:14px 0}
+.form-group label {
+  display:block;font-size:11px;color:#a7b2b6;margin-bottom:7px;letter-spacing:1px
+}
+.form-actions {display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.feature-card {background:#20292e;border:1px solid var(--line);padding:15px;margin:8px 0}
+.feature-card h3 {font-size:14px;font-weight:500;margin:0 0 8px}
+.feature-card p {color:var(--muted);font-size:11px;line-height:1.6;margin:0}
+.notice {
+  border-left:2px solid #aab8be;background:#222c31;
+  padding:11px 13px;color:#bdc8cc;font-size:12px;line-height:1.7
+}
+.image-preview {
+  width:100%;max-height:230px;object-fit:contain;
+  background:#101518;border:1px solid var(--line);margin-top:10px
+}
+.range-row {display:flex;align-items:center;gap:14px}
+.range-row input {flex:1;padding:0;accent-color:#aebbc1}
+.range-value {min-width:50px;text-align:right;font-weight:bold;color:#d5dfe2}
+.toast {
+  position:fixed;z-index:100;bottom:90px;left:50%;
+  transform:translateX(-50%);background:#d1d9dc;color:#111719;
+  padding:10px 17px;font-size:12px;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transition:.2s
+}
+.toast.show {opacity:1}
+
+/* 手機版 */
+@media(max-width:760px) {
+  body {overflow:hidden}
+  .topbar {padding:0 12px;height:52px}
+  .ticker {top:52px;height:31px}
+  .workspace {top:83px;bottom:66px;display:flex;flex-direction:column}
+  .stage {flex:1;min-height:0}
+  .stage-heading {top:15px;left:15px}
+  .stage-heading h1 {letter-spacing:4px;font-size:25px}
+  .stage-heading p {font-size:9px}
+  .chat-panel {height:34%;min-height:145px;border-left:0;border-top:1px solid var(--line)}
+  .panel-head {padding:9px 12px}
+  .chat-list {padding:5px 10px}
+  .chat-item {padding:7px}
+  .chat-compose {padding:7px}
+  .bottom-bar {height:66px;padding:7px;gap:5px}
+  .bottom-left,.bottom-right {gap:4px}
+  .bottom-bar button {padding:8px;font-size:11px}
+  .bottom-center {width:auto;flex:1;gap:4px}
+  .bottom-center input {padding:0 7px;font-size:12px}
+  .bottom-center button {padding:0 12px}
+  .chat-compose input,.bottom-center input {height:40px;min-height:40px}
+  .chat-compose button,.bottom-center button {height:40px;min-height:40px}
+  .top-status {font-size:9px}
+  .brand {font-size:12px}
+  .brand-logo {width:34px;height:29px}
+  .stage-footer {bottom:7px;left:10px;right:10px;font-size:8px}
+}
+
+:root {--accent:#c7cdd0;--subtitle:#aab8be;--surface:#171d21}
+.topbar,.bottom-bar,.chat-panel,.drawer,.modal {background:var(--surface)}
+.section-title,.brand,.stage-heading h1,.nav-group {color:var(--accent)}
+.kicker,.stage-heading p,.nav-group {color:var(--subtitle)}
+.nav-group {font-size:12px;font-weight:600}
+.chat-toggle {display:inline-flex;align-items:center;justify-content:center;width:32px;padding:6px;font-size:19px;flex-shrink:0}
+.chat-panel {min-width:0;overflow:hidden}
+.workspace.chat-collapsed .chat-list,.workspace.chat-collapsed .chat-compose,.workspace.chat-collapsed .panel-head>div {display:none}
+.workspace.chat-collapsed .panel-head {padding:8px 4px;justify-content:center}
+input[type=color] {height:42px;padding:4px}
+@media(min-width:761px){
+.ticker {height:42px}.ticker-label {font-size:13px;padding:0 20px}.ticker-content {font-size:15px}
+.workspace {top:100px;grid-template-columns:minmax(0,1fr) 350px}
+.workspace.chat-collapsed {grid-template-columns:minmax(0,1fr) 42px}
+.drawer {width:min(400px,88vw)}.nav-button {font-size:15px;padding:15px 12px}.nav-group {font-size:13px}
+}
+@media(max-width:760px){.workspace.chat-collapsed .chat-panel {height:40px;min-height:40px}.workspace.chat-collapsed .panel-head {padding:2px}.chat-toggle {font-size:16px}}
+
+/* 全站視覺優化 */
+:root {--section:#b0cbd9;--section-line:#8eafc0;--news-text:#e0e6e9;--news-bg:#253139;color-scheme:dark}
+* {scrollbar-width:thin;scrollbar-color:#52616a transparent}
+*::-webkit-scrollbar {width:7px;height:7px}
+*::-webkit-scrollbar-thumb {background:#52616a;border-radius:8px}
+button {border-radius:4px;min-height:36px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {outline:2px solid #8eafc0;outline-offset:2px}
+button:disabled {opacity:.55;cursor:not-allowed}
+.drawer-nav {padding:12px 18px 24px}
+.nav-group {display:flex;align-items:center;gap:9px;color:var(--section);font-size:14px;font-weight:700;letter-spacing:1px;padding:0 8px;margin:22px 0 8px;line-height:1.5}
+.nav-group:first-child {margin-top:8px}
+.nav-group::before {content:"";width:3px;height:17px;background:var(--section-line);border-radius:2px;flex-shrink:0}
+.nav-button {padding:12px 12px 12px 24px;font-size:15px;color:#d0d6da;line-height:1.5;border-radius:3px}
+.nav-button:hover {background:#29363e}
+.ticker {background:var(--news-bg)}
+.ticker-label {background:#35454e;color:#dceaf0;font-weight:700;letter-spacing:1px;border-right:1px solid #52636d}
+.ticker-content {color:var(--news-text);font-size:16px;display:inline-flex;align-items:center;gap:30px;vertical-align:middle}
+.ticker-item {display:inline-flex;align-items:center;gap:9px}
+.news-tag {font-size:12px;font-weight:600;padding:3px 8px;border-radius:3px;background:#344954;color:#c1dce8}
+.news-tag.reminder {background:#493e2c;color:#f0d39b}
+.news-tag.activity {background:#30473e;color:#b7d9c8}
+.news-tag.urgent {background:#503237;color:#f1b4b4}
+.ticker.paused .ticker-content {animation-play-state:paused}
+.ticker-pause {flex-shrink:0;margin:0 6px;padding:2px 9px;min-height:26px;font-size:12px;background:transparent;color:#d0d6da}
+.chat-list {overscroll-behavior:contain}
+.chat-item {padding:13px 10px}.chat-meta {font-size:11px}.chat-message {line-height:1.75}
+.modal {border-radius:8px;padding:24px;overscroll-behavior:contain;max-height:85dvh}
+.modal-body {font-size:14px;line-height:1.8}.form-group label {font-size:13px}.form-actions {flex-wrap:wrap}
+.notice {border-radius:3px;background:#26333a;color:#d1dce1}
+input[type=color] {max-width:100%;height:38px;cursor:pointer}
+.bottom-bar {padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:760px){
+ .topbar .brand .small {display:none}.brand {gap:6px}.brand-logo {width:12px}.top-status {gap:5px}
+ .ticker-content {font-size:13px;gap:20px}.ticker-label {font-size:11px;padding:0 9px}.news-tag {font-size:10px;padding:2px 5px}
+ .bottom-bar {height:108px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:42px 42px;gap:5px;padding:6px 10px max(6px,env(safe-area-inset-bottom))}
+ .bottom-center {grid-column:1/-1;grid-row:1;width:100%}.bottom-left {grid-row:2;grid-column:1}.bottom-right {grid-row:2;grid-column:2;justify-content:flex-end}
+ .workspace {bottom:108px}.toast {bottom:120px;max-width:90vw;width:max-content}.modal {padding:16px}.drawer-nav {padding:10px 14px 20px}
+ .nav-button {font-size:14px}.stage-heading {max-width:90%}.chat-message {font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){button,.drawer,.drawer-shade {transition:none}.burst-particle,.burst-ring {display:none}.ticker-content {animation:none;padding-left:0}.ticker-track {overflow-x:auto}}
+
+
+.account-button {min-height:34px;padding:5px 13px;color:var(--accent);font-size:13px;background:#242e34;border-color:#52616a;white-space:nowrap}
+.chat-actions {display:flex;align-items:center;gap:10px;margin-top:5px}
+.chat-action {display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid transparent;color:#aab8be;padding:4px 6px;min-height:30px;font-size:11px}
+.chat-action svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.chat-action.report {margin-left:auto}.chat-action:hover {color:var(--section);background:#26333a;border-color:transparent}
+.report-option {display:flex;align-items:center;gap:8px;padding:6px 0}.report-option input {width:auto;accent-color:#8eafc0}.report-quote {overflow-wrap:anywhere;border-left:2px solid var(--section-line);padding-left:10px}.chat-message {overflow-wrap:anywhere}.modal-body {overflow-wrap:anywhere}
+@media(max-width:760px){.account-button {font-size:12px;padding:4px 9px}.workspace {top:83px;bottom:calc(108px + env(safe-area-inset-bottom,0px))}.bottom-bar {height:calc(108px + env(safe-area-inset-bottom,0px))}.chat-action {min-height:34px}.top-status #systemStatus {max-width:85px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+#adminActions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0} #adminActions button {min-height:46px;text-align:left;padding:10px} #ownNickname {max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--accent);font-size:12px} #ownNickname[hidden]{display:none} .chat-list{min-height:0} .panel-head,.chat-compose{flex-shrink:0}
+@media(max-width:760px){.workspace .chat-panel{flex:0 0 45%;height:auto;min-height:0;max-height:60%}.workspace.chat-collapsed .chat-panel{flex:0 0 40px;height:40px;min-height:40px}.chat-panel .panel-head{padding:6px 10px}.chat-panel .chat-compose{display:none}.chat-panel .chat-list{padding:4px 10px;min-height:0;flex:1 1 0}.chat-panel .chat-toggle{min-height:32px}.bottom-right{min-width:0;gap:4px}#ownNickname{max-width:65px;font-size:10px}.bottom-bar:has(#ownNickname:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.bottom-left button{white-space:nowrap}}
+.chat-action.quick-manage {display:none;touch-action:manipulation}
+@media(max-width:760px){body.quick-admin .chat-action.quick-manage{display:inline-flex;min-height:44px;padding:4px 8px;color:#b0cbd9;border-color:#52616a;border-radius:5px;white-space:nowrap} .chat-actions{gap:5px;flex-wrap:wrap} .chat-action{touch-action:manipulation} body.quick-admin .chat-message{cursor:auto}}
+
+.modal {max-height:85dvh;overflow:auto;min-height:0;touch-action:pan-y}.modal-body input,.modal-body textarea,.modal-body select{font-size:16px}.theme-preview{border:1px solid var(--section-line);background:var(--surface);color:var(--accent);margin:auto;width:100%;max-width:560px}.theme-preview.phone{max-width:230px}.theme-preview-head,.theme-preview-news,.theme-preview-main{padding:10px}.theme-preview-news{background:var(--news-bg);color:var(--news-text)}.theme-preview-main{display:flex;gap:12px;min-height:100px}.theme-preview-main aside{border-left:2px solid var(--section-line);padding:8px;color:var(--section);flex:1}.theme-preview.phone .theme-preview-main{flex-direction:column}.theme-color-row,.duration-row{display:flex;align-items:center;gap:12px;margin:8px 0}.theme-color-row label{flex:1}.theme-color-row input{width:64px;height:44px;padding:3px}.theme-save{position:sticky;bottom:0;background:var(--surface);display:flex;gap:6px;flex-wrap:wrap;padding:10px 0;z-index:2}.quick-state{display:block;width:100%;margin:8px 0;min-height:44px}.quick-state.state-mute{background:#463b26;color:#e2bc72;opacity:1}.quick-state.state-red{background:#48292b;color:#efaaaa;opacity:1}.quick-state.state-watch{background:#263e49;color:#b0cbd9;opacity:1}.quick-detail{font-size:12px;overflow-wrap:anywhere}.duration-row>*{min-width:0;flex:1}@media(max-width:700px){.modal-bg{padding:8px}.modal{max-height:calc(100dvh - 24px);padding:12px}.theme-save button{flex:1;min-height:44px}}
+</style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<style>#authCaptcha{max-width:100%;margin:12px 0} #authCaptchaStatus{overflow-wrap:anywhere} .form-actions button:disabled{opacity:.45;cursor:not-allowed}</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo" aria-hidden="true"></div>
+    <span>台派基地</span>
+    <span class="muted small">TAIWAN BASE</span>
+  </div>
+  <div class="top-status">
+    <span class="status-dot"></span>
+    <span id="systemStatus">基地系統運作中</span>
+    <button id="authStatus" class="account-button" onclick="openAuth()" aria-label="會員帳號／登入註冊">訪客</button>
+  </div>
+</header>
+
+<div class="ticker">
+  <div class="ticker-label">基地快訊</div>
+  <div class="ticker-track">
+    <div class="ticker-content" id="tickerContent">
+      歡迎來到台派基地｜建立台灣主體性的公共交流空間｜理性討論、自由表達、共同參與
+    </div>
+  </div>
+  <button class="ticker-pause" id="tickerPause" onclick="toggleTickerPause()" aria-pressed="false" aria-label="暫停基地快訊">Ⅱ</button>
+</div>
+
+<main class="workspace">
+  <section class="stage" id="stage">
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="stage-heading">
+      <div class="kicker">Taiwan Base / Public Square</div>
+      <h1>台派基地</h1>
+      <p>讓理念聚集，讓行動發生。</p>
+    </div>
+
+    <div class="stage-center" id="stageCenter">
+      <div class="symbol">台派基地</div>
+      <p>TAIWAN · FREEDOM · DEMOCRACY</p>
+    </div>
+
+    <div class="danmaku-layer" id="danmakuLayer"></div>
+
+    <div class="stage-footer">
+      <span id="backdropLabel">PUBLIC SQUARE / LIVE</span>
+
+    </div>
+  </section>
+
+  <aside class="chat-panel">
+    <div class="panel-head">
+      <div>
+        <div class="section-title">即時留言</div>
+        <div class="kicker">Community Live Board</div>
+      </div>
+      <button class="chat-toggle" id="chatToggle" onclick="toggleChatPanel()" aria-label="收合即時留言" aria-expanded="true">&gt;</button>
+    </div>
+
+    <div class="chat-list" id="chatList">
+      <div class="chat-item">
+        <div class="chat-meta">
+          <span class="chat-name">基地系統</span>
+          <span>系統訊息</span>
+        </div>
+        <div class="chat-message">歡迎來到台派基地。訪客可以瀏覽公開內容。</div>
+      </div>
+    </div>
+
+    <div class="chat-compose"><span class="muted small">使用底部輸入列發送留言與彈幕。</span></div>
+  </aside>
+</main>
+
+<footer class="bottom-bar">
+  <div class="bottom-left">
+    <button class="icon-button" onclick="toggleDrawer()" title="功能選單">☰</button>
+    <button onclick="openGuide()">使用說明</button>
+  </div>
+
+  <div class="bottom-center">
+    <input id="danmakuInput" placeholder="輸入留言／彈幕..." maxlength="200">
+    <button class="primary" onclick="sendDanmaku(this)">發送</button>
+  </div>
+
+  <div class="bottom-right">
+    <span id="ownNickname" hidden></span>
+    <button class="danmaku-control" onclick="toggleDanmaku()" id="danmakuToggle">
+      <span>彈幕</span>
+      <i class="state-square enabled" id="danmakuSquare"></i>
+    </button>
+    <button class="icon-button" onclick="openSettings()" title="設定">⚙</button>
+  </div>
+</footer>
+
+<div class="burst-layer" id="burstLayer"></div>
+
+<div class="drawer-shade" id="drawerShade" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <div class="section-title">台派基地</div>
+      <div class="kicker">Navigation / Modules</div>
+    </div>
+    <button onclick="closeDrawer()">✕</button>
+  </div>
+
+  <nav class="drawer-nav">
+    <div class="nav-group">認識基地</div>
+    <button class="nav-button" onclick="openModule('about')">關於台派基地</button>
+    <button class="nav-button" onclick="openModule('contact')">聯絡我們</button>
+    <button class="nav-button" onclick="openModule('announcements')">基地公告</button>
+    <button class="nav-button" onclick="openModule('news')">每日新聞中心</button>
+
+    <div class="nav-group">公共參與</div>
+    <button class="nav-button" onclick="openModule('issues')">公共議題</button>
+    <button class="nav-button" onclick="openModule('proposals')">公民行動提案</button>
+    <button class="nav-button" onclick="openModule('activities')">活動與參與紀錄</button>
+    <button class="nav-button" onclick="openModule('volunteers')">志工招募專區</button>
+
+    <div class="nav-group">社群功能</div>
+    <button class="nav-button" onclick="openModule('images')">彈幕背板圖片投稿</button>
+    <button class="nav-button" onclick="openModule('popular')">每日熱門話題</button>
+    <button class="nav-button" onclick="openModule('history')">台灣歷史資料</button>
+
+    <div class="nav-group">會員與管理</div>
+    <button class="nav-button" onclick="openAuth()">會員登入／註冊</button>
+    <button class="nav-button" onclick="closeDrawer();openInviteClaim()">申領邀請碼</button>
+    <button class="nav-button" onclick="openModule('report')">檢舉與內容管理</button>
+    <button class="nav-button" onclick="closeDrawer();runAction(null,adminHome)">基地管理入口</button>
+
+  </nav>
+</aside>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">基地資訊</h2>
+      <button onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = "https://vlsvhjdlfveumzmuitvx.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_JFGmeSJvy71qctMXKvAd9g_PeN55PLP";
+const IMAGE_BUCKET = "danmaku-images";
+const IMAGE_TABLE = "backdrop_images";
+
+let supabaseClient = null;
+let currentUser = null;
+let currentProfile = null;
+let profileGeneration = 0;
+let identityEpoch = 0, modalEpoch = 0;
+function scope(){return [identityEpoch,modalEpoch];}
+function validScope(t){return t[0]===identityEpoch&&t[1]===modalEpoch;}
+function requireScope(t){if(!validScope(t))throw Error('操作畫面或登入身分已變更');}
+let settingsReady = false;
+let managementPermissions = new Set();
+function betaMode(){return settingsReady && window.publicSettings?.operation_mode === "public_beta";}
+function settingOn(key){return settingsReady && window.publicSettings?.[key] === true;}
+function fullMember(){return currentProfile?.status === "active" && /^L[1-5]$/.test(currentProfile.role);}
+let danmakuChannel = null;
+let danmakuSeenIds = new Set();
+const playedDanmakuIds = new Set();
+let danmakuEnabled = true;
+let localMessages = [];
+let approvedImages = [];
+let currentImageIndex = 0;
+let selectedUploadFile = null;
+
+let tickerAnnouncements = [
+  "歡迎來到台派基地｜建立台灣主體性的公共交流空間",
+  "基地功能持續建置中｜歡迎會員參與公共議題與公民提案",
+  "請尊重不同意見，禁止惡意針對個人、協同操弄及洗版"
+];
+
+const sampleMessages = [
+  "台灣的未來應該由台灣人自己決定。",
+  "民主不是理所當然，需要每個人一起守護。",
+  "保持思考，也保持行動。",
+  "讓公共討論回到事實與證據。",
+  "台灣加油。"
+];
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+function showToast(message) {
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove("show"),2600);
+}
+
+/* 發送按鈕彩蛋：光環＋粒子爆散 */
+function triggerBurst(button) {
+  if (!button) return;
+
+  const rect = button.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const layer = $("burstLayer");
+
+  const ring = document.createElement("div");
+  ring.className = "burst-ring";
+  ring.style.left = x + "px";
+  ring.style.top = y + "px";
+  layer.appendChild(ring);
+  setTimeout(() => ring.remove(),700);
+
+  for (let i = 0; i < 18; i++) {
+    const particle = document.createElement("span");
+    particle.className = "burst-particle";
+    const angle = (Math.PI * 2 * i) / 18;
+    const distance = 35 + Math.random() * 45;
+
+    particle.style.left = x + "px";
+    particle.style.top = y + "px";
+    particle.style.setProperty("--dx",Math.cos(angle) * distance + "px");
+    particle.style.setProperty("--dy",Math.sin(angle) * distance + "px");
+
+    layer.appendChild(particle);
+    setTimeout(() => particle.remove(),800);
+  }
+
+  button.classList.remove("send-flash");
+  void button.offsetWidth;
+  button.classList.add("send-flash");
+}
+
+/* Supabase */
+function initSupabase() {
+  if (!window.supabase || !SUPABASE_ANON_KEY ||
+      SUPABASE_ANON_KEY.includes("請在這裡")) {
+    $("systemStatus").textContent = "前端展示模式";
+    return;
+  }
+
+  try {
+    supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+    // 先建立即時訂閱，再載入近期紀錄，避免載入期間漏接新彈幕。
+    subscribeDanmaku();
+
+    // INITIAL_SESSION supplies the initial identity; avoid competing getSession reads.
+    supabaseClient.auth.onAuthStateChange((_event,session) => {
+      const changed = adoptIdentity(session?.user || null);
+      const epoch = identityEpoch;
+      setTimeout(async () => {
+        if (epoch !== identityEpoch) return;
+        await loadCurrentProfileForDanmaku();
+        if (epoch !== identityEpoch) return;
+        updateAuthStatus();
+        if (changed) await refreshReactions();
+      }, 0);
+    });
+
+    loadRecentDanmaku();
+    loadPublicSettings();
+  } catch(error) {
+    console.error(error);
+    showToast("Supabase 初始化失敗，請檢查設定");
+  }
+}
+
+function adoptIdentity(user) {
+  const changed = (currentUser?.id || null) !== (user?.id || null);
+  currentUser = user;
+  if (!changed) return false;
+  identityEpoch++; profileGeneration++;
+  currentProfile = null; managementPermissions = new Set();
+  reactionState.clear();
+  $("danmakuInput").value=""; selectedUploadFile=null;
+  closeModal();
+  document.querySelectorAll('.chat-item .selected').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('.chat-item [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  document.querySelectorAll('.chat-item .report').forEach(b=>{b.disabled=false;b.title='檢舉';b.setAttribute('aria-label','檢舉');b.innerHTML=actionIcons.report;});
+  updateAuthStatus();
+  return true;
+}
+function canQuickManage() { return !!currentUser && currentProfile?.status === "active" && ["message.remove","member.mute","member.suspend","watchlist.add","watchlist.view"].some(p=>managementPermissions.has(p)); }
+function updateAuthStatus() {
+  document.body.classList.toggle("quick-admin", canQuickManage());
+  $("authStatus").textContent = currentUser ? "會員" : "訪客";
+  const n=$("ownNickname"); n.hidden=!currentUser||!currentProfile?.display_name; n.textContent=n.hidden?"":currentProfile.display_name; n.title=n.textContent;
+}
+
+function backendReady() {
+  return !!supabaseClient;
+}
+
+/* 跑馬燈 */
+function renderTicker() {
+  const target = $("tickerContent");
+  target.replaceChildren();
+  tickerAnnouncements.forEach((message,index)=>{
+    const item=document.createElement("span"); item.className="ticker-item";
+    const tag=document.createElement("span"); tag.className="news-tag"+(index===2?" reminder":"");
+    tag.textContent=index===2?"社群提醒":"基地公告";
+    const text=document.createElement("span"); text.textContent=message;
+    item.append(tag,text); target.append(item);
+  });
+}
+renderTicker();
+function toggleTickerPause(){
+ const paused=document.querySelector(".ticker").classList.toggle("paused");
+ const button=$("tickerPause"); button.textContent=paused?"▶":"Ⅱ";
+ button.setAttribute("aria-pressed",String(paused)); button.setAttribute("aria-label",paused?"繼續基地快訊":"暫停基地快訊");
+}
+
+/* 彈幕 */
+function addBullet(text,id) {
+  if (!danmakuEnabled || !text.trim()) return;
+
+  const layer = $("danmakuLayer");
+  const bullet = document.createElement("div");
+  bullet.className = "bullet";
+  bullet.dataset.messageId=id;
+  bullet.textContent = text;
+  bullet.style.top = (12 + Math.random() * 76) + "%";
+  bullet.style.left = "100%";
+  bullet.style.animationDuration = (12 + Math.random() * 9) + "s";
+  layer.appendChild(bullet);
+  setTimeout(() => bullet.remove(),23000);
+}
+
+async function sendDanmaku(button) {
+  const input = $("danmakuInput");
+  if(button.disabled) return;
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (text.length > 200) {
+    showToast("留言最多 200 個字");
+    return;
+  }
+
+  if (!backendReady()) {
+    return showToast("目前無法連線基地資料庫，彈幕未送出");
+  }
+
+  if (!currentUser) {
+    return showToast("請先登入會員才能發送彈幕");
+  }
+
+  const uid = currentUser.id, epoch = identityEpoch;
+  button.disabled=true;
+  try {
+    // 以資料庫會員資料為準，不接受前端自行指定會員編號或暱稱。
+    const {data:profile,error:profileError} = await supabaseClient
+      .from("profiles")
+      .select("id,member_no,display_name,status,role")
+      .eq("id",uid)
+      .single();
+
+    if (profileError) throw profileError;
+
+    if(epoch !== identityEpoch || uid !== currentUser?.id) return;
+
+    if(settingsReady && (!settingOn("danmaku_enabled") || (profile.role === "L0" && !settingOn("beta_danmaku_enabled")))) return showToast("目前暫停發言功能");
+    if (profile.status !== "active") {
+      return showToast("會員尚未啟用，目前只能瀏覽彈幕");
+    }
+
+    const sentAfter = Date.now();
+    const {error} = await supabaseClient
+      .from("danmaku")
+      .insert({
+        user_id:uid,
+        member_no:profile.member_no,
+        display_name:profile.display_name || profile.member_no,
+        content:text
+      })
+      ;
+
+    if (error) throw error;
+
+    if(epoch !== identityEpoch) return;
+    // INSERT 的 Realtime 事件也會送回本機；用 id 去重，避免顯示兩次。
+    await loadRecentDanmaku({memberNo:profile.member_no,content:text,after:sentAfter});
+    if(epoch !== identityEpoch) return;
+    triggerBurst(button);
+    if(input.value.trim()===text) input.value = "";
+    showToast("彈幕已送出，其他會員可即時看見");
+  } catch(error) {
+    console.error("彈幕發送失敗：", error);
+    showToast("彈幕發送失敗：" + (error.message || "請稍後再試"));
+  } finally {button.disabled=false;}
+}
+
+/* 讀取登入者自己的會員資料，確認會員狀態 */
+async function loadCurrentProfileForDanmaku() {
+  const generation = ++profileGeneration;
+  const uid = currentUser?.id;
+  currentProfile = null; managementPermissions = new Set();
+  document.body.classList.remove("quick-admin");
+  if (!supabaseClient || !currentUser) return;
+
+  try {
+    const {data,error} = await supabaseClient
+      .from("profiles")
+      .select("id,member_no,display_name,status,role")
+      .eq("id",currentUser.id)
+      .maybeSingle();
+
+    if (error) throw error;
+    if(generation !== profileGeneration || uid !== currentUser?.id) return;
+    currentProfile = data || null;
+    if(data?.status === "active") {
+      const {data:permissions,error:permissionError} = await supabaseClient.rpc("get_my_management_permissions");
+      if(generation !== profileGeneration || uid !== currentUser?.id) return;
+      if(!permissionError) managementPermissions = new Set((permissions || []).map(p=>p.permission_key));
+    }
+    updateAuthStatus();
+  } catch(error) {
+    console.warn("會員資料載入失敗：", error.message);
+  }
+}
+
+/* 即時留言保留 30 分鐘，歷史訊息不重播 */
+const LIVE_WINDOW_MS = 30 * 60 * 1000;
+function pruneLiveChat() {
+  const cutoff = Date.now() - LIVE_WINDOW_MS;
+  document.querySelectorAll('#chatList [data-created-at]').forEach(node => {
+    if (Number(node.dataset.createdAt) <= cutoff) node.remove();
+  });
+  localMessages = localMessages.filter(item => item.createdAt > cutoff);
+  for (const [id, timestamp] of liveSeenTimes) {
+    if (timestamp <= cutoff) { liveSeenTimes.delete(id); danmakuSeenIds.delete(id); playedDanmakuIds.delete(id); }
+  }
+}
+const liveSeenTimes = new Map();
+function showDanmakuRecord(record, play = true) {
+  if (!record?.id || record.is_hidden || removedIds.has(record.id)) return;
+  const createdAt = Date.parse(record.created_at);
+  if (!Number.isFinite(createdAt) || createdAt <= Date.now() - LIVE_WINDOW_MS) return;
+  if (play && !playedDanmakuIds.has(record.id)) {
+    playedDanmakuIds.add(record.id);
+    addBullet(record.content || "",record.id);
+  }
+  if (danmakuSeenIds.has(record.id)) return;
+  danmakuSeenIds.add(record.id);
+  liveSeenTimes.set(record.id, createdAt);
+  addChatItem({id:record.id,memberNo:record.member_no,name:[record.member_no,record.display_name].filter(Boolean).join("｜"),message:record.content || "",createdAt,time:new Date(createdAt).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false})});
+}
+async function loadRecentDanmaku(ownSend = null) {
+  if (!backendReady()) return;
+  try {
+    const {data,error} = await supabaseClient.from("danmaku_public")
+      .select("id,member_no,display_name,content,created_at,is_hidden")
+      .eq("is_hidden",false)
+      .gte("created_at",new Date(Date.now()-LIVE_WINDOW_MS).toISOString())
+      .order("created_at",{ascending:false}).limit(100);
+    if (error) throw error;
+    const ownRecord = ownSend && (data || []).find(record => record.member_no === ownSend.memberNo && record.content === ownSend.content && Date.parse(record.created_at) >= ownSend.after - 5000);
+    (data || []).reverse().forEach(record => showDanmakuRecord(record, record.id === ownRecord?.id));
+    pruneLiveChat();
+    await refreshReactions();
+  } catch(error) {
+    console.error("近期留言載入失敗：",error);
+  }
+}
+setInterval(pruneLiveChat,1000);
+
+/* 訂閱 Supabase Realtime：任何裝置新增彈幕時即時接收 */
+function subscribeDanmaku() {
+  if (!backendReady() || danmakuChannel) return;
+
+  danmakuChannel = supabaseClient
+    .channel("public-danmaku-live")
+    .on(
+      "postgres_changes",
+      {
+        event:"INSERT",
+        schema:"public",
+        table:"danmaku_public"
+      },
+      payload => showDanmakuRecord(payload.new)
+    )
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"danmaku_public"},p=>{if(p.new.is_hidden)removeMessage(p.new.id);})
+    .subscribe(status => {
+      if (status === "SUBSCRIBED") {
+        $("systemStatus").textContent = "彈幕即時連線中";
+        loadRecentDanmaku();
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        $("systemStatus").textContent = "彈幕連線異常";
+        console.warn("彈幕 Realtime 狀態：", status);
+      }
+    });
+}
+
+function setChatCollapsed(collapsed) {
+  document.querySelector(".workspace").classList.toggle("chat-collapsed",collapsed);
+  const mobile=matchMedia("(max-width:760px)").matches;
+  const path=mobile?(collapsed?"M6 15l6-6 6 6":"M6 9l6 6 6-6"):(collapsed?"M13 8l-4 4 4 4":"M9 8l4 4-4 4");
+  $("chatToggle").innerHTML=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${mobile?'':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M16 4v16"/>'}<path d="${path}"/></svg>`;
+  if(!collapsed) requestAnimationFrame(()=>{const l=$("chatList");l.scrollTop=l.scrollHeight;});
+  $("chatToggle").setAttribute("aria-expanded",String(!collapsed));
+  $("chatToggle").setAttribute("aria-label",collapsed?"展開即時留言":"收合即時留言");
+}
+window.addEventListener("resize",()=>setChatCollapsed(document.querySelector(".workspace").classList.contains("chat-collapsed")));
+function toggleChatPanel(){const collapsed=!document.querySelector(".workspace").classList.contains("chat-collapsed");setChatCollapsed(collapsed);localStorage.setItem("tb_chat_collapsed",String(collapsed));}
+/* 彈幕開關 */
+function toggleDanmaku() {
+  danmakuEnabled = !danmakuEnabled;
+  $("danmakuLayer").style.display = danmakuEnabled ? "block" : "none";
+
+  const square = $("danmakuSquare");
+  square.classList.toggle("enabled",danmakuEnabled);
+  square.classList.toggle("disabled",!danmakuEnabled);
+
+  $("danmakuToggle").setAttribute("aria-pressed",String(danmakuEnabled));
+}
+
+const actionIcons={up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H3V10z M7 10l5-7c2 0 3 2 2 5l-1 2h6a2 2 0 0 1 2 2l-2 6a2 2 0 0 1-2 2H7"/></svg>',down:'<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(180 12 12)"><path d="M7 10v10H3V10z M7 10l5-7c2 0 3 2 2 5l-1 2h6a2 2 0 0 1 2 2l-2 6a2 2 0 0 1-2 2H7"/></g></svg>',report:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c5-5 9 5 14 0v10c-5 5-9-5-14 0"/></svg>'};
+function openGuide(){
+ closeDrawer();openModal("使用說明",`<div class="notice">第一次來基地？不用急著註冊，先看看大家在聊什麼。本站仍在測試開發中，未接通的功能會明確標示。</div>
+ <h3>01｜怎麼使用首頁？</h3><p>上方基地快訊可以手動暫停或繼續。左下角選單可開啟各功能；右側即時留言與中央彈幕共用底部輸入列。關閉彈幕不會停止右側留言。右下齒輪可以調整介面色彩。</p><p>即時留言顯示最近 30 分鐘，消失不代表資料已刪除。重新整理不會重播歷史彈幕。</p>
+ <h3>02｜訪客與會員有什麼差別？</h3><div class="feature-card"><strong>訪客</strong><p>可以閱讀公開資訊、觀看留言與彈幕、調整個人介面。不能發送留言或申領邀請碼。</p><strong>已啟用會員</strong><p>可以發送最多 200 字的留言，；正式會員可申領邀請碼（人工審核）。可使用讚、倒讚及檢舉；其他投稿功能仍在開發。</p></div>
+ <h3>03｜如何成為會員？</h3><p>點右上角身分按鈕，公測使用 Email、密碼與暱稱註冊；非公測模式需有效邀請碼，依提示完成驗證及人工審核。既有會員登入不用邀請碼。待審核或停權帳號只能瀏覽，不能發送留言。請勿分享密碼或驗證信。</p>
+ <h3>04｜社群基本規範</h3><p>歡迎討論公共議題，也可以不同意別人的觀點。基地尊重台灣民主制度、人民自主決定權、自由、人權與法治。請勿洗版、惡意引戰、針對個人進行羞辱或騷擾、冒用身分、使用假帳號或機器人協同操弄、散布他人個資或發布違法內容。正常的公共人物及政策評論不屬於針對個人的違規行為。引用資訊請盡量附來源。請使用暱稱，不使用自己或他人的真實全名。</p>
+ <h3>05｜讚、倒讚與檢舉</h3><p>每位會員對每則留言只能選一種評價，可取消或切換。旗幟圖示是檢舉入口；不同意觀點不等於違規。疑似水軍或機器人請提供具體異常行為或佐證，不以政治觀點差異判定。每位會員對同一留言限檢舉一次，不得濫用。檢舉交由管理員審核，不公開檢舉者或檢舉數量；倒讚不計入檢舉門檻。檢舉間隔3秒，每小時最多20筆。</p>
+ <h3>06｜會員權益與隱私</h3><p>會員可以在規範內自由交流，並依功能開放進度參與公共討論。暱稱每 60 天修改一次由資料庫執行。公開留言不是私人訊息，請勿張貼敏感資料。遇到帳號問題可使用聯絡入口；聯絡表單目前尚未接通。</p>
+ <h3>07｜開發中的功能</h3><p>新聞、提案、活動、志工、圖片審核及管理後台仍需逐項確認或接通。介面預覽不代表申請已送出，也不代表功能已正式開放。</p><div class="form-actions"><button class="primary" onclick="closeModal()">了解了</button></div>`);
+}
+/* 即時留言：前端展示模式 */
+function addChatItem(item) {
+  localMessages.push(item);
+
+  const list = $("chatList");
+  const div = document.createElement("div");
+  div.className = "chat-item";
+  div.dataset.createdAt = String(item.createdAt);
+  div.dataset.messageId=item.id;
+
+  const meta = document.createElement("div");
+  meta.className = "chat-meta";
+
+  const name = document.createElement("span");
+  name.className = "chat-name";
+  name.textContent = item.name;
+
+  const time = document.createElement("span");
+  time.textContent = item.time || "剛剛";
+
+  const message = document.createElement("div");
+  message.className = "chat-message";
+  message.textContent = item.message;
+  message.addEventListener('click',()=>{if(item.id && !matchMedia('(max-width:760px)').matches && canQuickManage())runAction(null,()=>quickManage(item));});
+
+  meta.append(name,time);
+  div.append(meta,message);
+  if(item.id) {
+    const actions=document.createElement("div"); actions.className="chat-actions";
+    for(const [kind,label] of [["up","讚"],["down","倒讚"],["report","檢舉"]]) {
+      const b=document.createElement("button"); b.type="button"; b.className="chat-action "+kind;
+      b.setAttribute("aria-label",label); b.title=label;
+      b.innerHTML=actionIcons[kind]+(kind==="report"?"":'<span aria-label="尚未接通">—</span>');
+      b.addEventListener("click",()=>kind==="report"?openReportPreview(item):reactTo(item.id,kind,b));
+      actions.append(b);
+    }
+    const manage=document.createElement("button");
+    manage.type="button"; manage.className="chat-action quick-manage";
+    manage.setAttribute("aria-label","快捷管理"); manage.title="快捷管理";
+    manage.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg><span>管理</span>';
+    manage.addEventListener("click",e=>{e.stopPropagation();if(canQuickManage())runAction(manage,()=>quickManage(item));});
+    actions.append(manage);
+    div.append(actions);
+  }
+  const next = Array.from(list.querySelectorAll('[data-created-at]')).find(node => Number(node.dataset.createdAt) > item.createdAt);
+  list.insertBefore(div,next || null);
+  list.scrollTop = list.scrollHeight;
+  refreshReactions();
+}
+
+$("danmakuInput").addEventListener("keydown",e => {
+  if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) sendDanmaku(document.querySelector(".bottom-center button"));
+});
+
+/* 抽屜 */
+function toggleDrawer() {
+  $("drawer").classList.toggle("open");
+  $("drawerShade").classList.toggle("open");
+}
+function closeDrawer() {
+  $("drawer").classList.remove("open");
+  $("drawerShade").classList.remove("open");
+}
+
+/* 彈窗 */
+function openModal(title,html) {
+  modalEpoch++;
+  disposeAuthCaptcha();
+  applyTheme(); clearInterval(quickTimer); quickTimer=null;
+  $("modalTitle").textContent = title;
+  $("modalBody").innerHTML = html;
+  $("modalBg").classList.add("open");
+  $("modalBody").scrollTop=0; $("modalBg").querySelector(".modal-head button").focus();
+}
+function closeModal() {
+  modalEpoch++;
+  disposeAuthCaptcha();
+  clearInterval(quickTimer); quickTimer=null;
+  applyTheme();
+  $("modalBg").classList.remove("open");
+  $("modalBody").replaceChildren();
+}
+
+/* Turnstile */
+const TURNSTILE_SITE_KEY = "0x4AAAAAAGeHFuQ_1mTSKgzK";
+let authWidget = null, authToken = "", authBusy = false, authGeneration = 0;
+function authControls(message) {
+  const status = $("authCaptchaStatus");
+  if(status && message !== undefined) status.textContent = message;
+  for(const id of ["authLoginButton","authRegisterButton"]) {
+    const button = $(id); if(button) button.disabled = authBusy || !authToken || (id === "authRegisterButton" && !settingOn("registration_enabled"));
+  }
+}
+function disposeAuthCaptcha() {
+  authGeneration++; authToken = "";
+  if(authWidget !== null) { try { window.turnstile?.remove(authWidget); } catch(e) {} }
+  authWidget = null;
+}
+function mountAuthCaptcha() {
+  disposeAuthCaptcha();
+  const generation = authGeneration;
+  const start = Date.now();
+  function mount() {
+    if(generation !== authGeneration || !$("authCaptcha")) return;
+    if(!window.turnstile?.render) {
+      if(Date.now()-start < 15000) return setTimeout(mount,250);
+      return authControls("驗證服務載入失敗，請關閉視窗後重試。");
+    }
+    try {
+      authWidget = window.turnstile.render("#authCaptcha", {
+        sitekey: TURNSTILE_SITE_KEY, theme: "auto", size: "flexible",
+        callback: token => { if(generation === authGeneration) {authToken=token; authControls("人機驗證完成");} },
+        "expired-callback": () => { if(generation === authGeneration) {authToken=""; authControls("驗證已逾時，請重新驗證。");} },
+        "error-callback": () => { if(generation === authGeneration) {authToken=""; authControls("驗證失敗，請重試或重新開啟視窗。");} },
+        "timeout-callback": () => { if(generation === authGeneration) {authToken=""; authControls("驗證逾時，請重試。");} }
+      });
+    } catch(e) { authControls("無法啟動人機驗證，請重新開啟視窗。"); }
+  }
+  authControls("正在載入人機驗證…"); mount();
+}
+function beginAuthAttempt() {
+  if(authBusy || !authToken) {showToast("請先完成人機驗證"); return null;}
+  const token=authToken; authToken=""; authBusy=true; authControls("正在處理…"); return token;
+}
+function finishAuthAttempt() {
+  authBusy=false; authToken="";
+  if($("authCaptcha") && $("modalBg").classList.contains("open")) mountAuthCaptcha();
+}
+
+/* 會員登入 */
+function openAuth() {
+  if (currentUser) {
+    closeDrawer();
+    openModal("會員帳號",`
+      <p>目前登入帳號：${escapeHTML(currentUser.email || "")}</p><p>會員編號：${escapeHTML(currentProfile?.member_no || "尚未載入")}　狀態：${({active:"已啟用",pending:"待審核",suspended:"停權"})[currentProfile?.status] || "尚未確認"}</p>
+      <div class="notice">${betaMode()?"公測會員不具正式會員資格。":"正式會員註冊採邀請制，邀請碼由管理員人工核發。"}</div>
+      <div class="form-actions">${fullMember() ? '<button class="primary" onclick="openInviteClaim()">申領邀請碼</button>' : ""}<button onclick="signOut()">登出</button></div>
+    `);
+    return;
+  }
+
+  closeDrawer();
+  openModal("會員登入／註冊",`
+    <div class="notice">${betaMode()?"公測採 Email＋密碼註冊，不需邀請碼。":"台派基地採 Email＋密碼登入。正式註冊需要邀請碼。"}</div>
+    <div class="form-group"><label>Email</label><input id="authEmail" type="email" placeholder="輸入電子郵件"></div>
+    <div class="form-group"><label>密碼</label><input id="authPassword" type="password" placeholder="至少 8 個字元"></div>
+    <div class="form-group"><label>暱稱（新會員）</label><input id="authDisplayName" maxlength="20"></div>${betaMode()?"":'<div class="form-group"><label>邀請碼</label><input id="authInvite" placeholder="輸入管理員核發的邀請碼"></div>'}
+    <div id="authCaptcha"></div><p id="authCaptchaStatus" class="muted small" role="status"></p>
+    <div class="form-actions">
+      <button id="authLoginButton" disabled onclick="signIn()">登入</button>
+      <button id="authRegisterButton" disabled class="primary" onclick="signUp()">註冊會員</button>
+    </div>
+    <p class="muted small">${betaMode()?"公測會員不具正式會員或管理資格。":"既有會員登入不需填寫邀請碼。"}</p>
+  `);
+  mountAuthCaptcha();
+}
+
+async function signIn() {
+  if (!backendReady()) return showToast("請先設定 Supabase Publishable Key");
+
+  const email = $("authEmail")?.value.trim();
+  const password = $("authPassword")?.value;
+  if (!email || !password) return showToast("請輸入 Email 和密碼");
+
+  const captchaToken = beginAuthAttempt(); if(!captchaToken) return;
+  try {
+  const {data,error} = await supabaseClient.auth.signInWithPassword({email,password,options:{captchaToken}});
+  if (error) return showToast(error.message);
+  if(currentUser?.id!==data.user?.id)return;
+  const t=scope();await loadCurrentProfileForDanmaku();if(!validScope(t))return;
+  updateAuthStatus();
+  closeModal();
+  showToast("登入成功");
+  if(currentProfile?.status==='pending') await pendingApplication();
+  } catch(e) { showToast('登入失敗：'+(e.message || '請稍後再試')); } finally { finishAuthAttempt(); }
+}
+
+
+async function signUp() {
+  if (!backendReady()) {
+    return showToast("請先設定 Supabase Publishable Key");
+  }
+
+  const email = $("authEmail")?.value.trim();
+  const password = $("authPassword")?.value;
+  const invite = $("authInvite")?.value.trim().toUpperCase();
+  const displayName = $("authDisplayName")?.value.trim() || "新會員";
+
+  const beta = betaMode();
+  if(!settingOn("registration_enabled")) return showToast("目前無法確認註冊開放狀態，請稍後再試");
+  if(beta && (!$ ("authDisplayName")?.value.trim() || displayName.length < 2 || displayName.length > 20)) return showToast("請輸入2至20字暱稱");
+  if (!email || !password || (!beta && !invite)) {
+    return showToast("註冊需要 Email、密碼與邀請碼");
+  }
+
+  if (password.length < 8) {
+    return showToast("密碼至少需要 8 個字元");
+  }
+
+  const captchaToken = beginAuthAttempt(); if(!captchaToken) return;
+  showToast(beta?"正在建立公測帳號…":"正在驗證邀請碼並建立帳號…");
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        captchaToken,
+        data: {
+          display_name: displayName,
+          ...(beta ? {} : {invite_code: invite})
+        }
+      }
+    });
+
+    if (error) {
+      console.error("註冊失敗：", error);
+      return showToast("註冊失敗：" + error.message);
+    }
+
+    if (data.session) {
+      if(currentUser?.id!==data.user?.id)return;
+      const t=scope();await loadCurrentProfileForDanmaku();if(!validScope(t))return;
+      updateAuthStatus();
+      closeModal();
+      if(beta){showToast("公測帳號已建立");return;}
+      showToast("註冊成功，請完成會員資格申請");
+      return await pendingApplication();
+    }
+
+    showToast("帳號建立成功！請驗證 Email，登入後完成會員資格申請");
+  } catch (err) {
+    console.error("註冊發生錯誤：", err);
+    showToast("註冊發生錯誤：" + err.message);
+  } finally { finishAuthAttempt(); }
+}
+
+
+async function signOut() {
+  if (!backendReady()) return;
+  if(authBusy)return;authBusy=true;const epoch=identityEpoch;
+  try {const {error} = await supabaseClient.auth.signOut();
+  if (error) return showToast(error.message);
+  if(currentUser||identityEpoch!==epoch+1)return;
+  showToast("已登出");
+  } finally {finishAuthAttempt();}
+}
+
+/* 邀請碼申領 */
+async function openInviteClaim(){
+  if(!backendReady() || !currentUser) return showToast("請先登入會員");
+  const t=scope();await loadCurrentProfileForDanmaku();if(!validScope(t))return;
+  if(!fullMember()) return showToast("僅開放已啟用正式會員申領");
+  openModal("申領邀請碼",`<div class="notice">為降低惡意帳號、洗版及騷擾風險，台派基地採邀請制。邀請碼申領將由管理員人工審核。由於管理員皆利用個人閒暇時間協助維護平台，審核與核發可能需要一些時間，敬請耐心等候與體諒。</div>
+  <div class="form-group"><label for="inviteQuantity">單組邀請碼可使用人數（1–10 人）</label><div class="range-row"><input id="inviteQuantity" type="range" min="1" max="10" step="1" value="1" oninput="$('inviteQuantityLabel').textContent=this.value+' 人'"><span id="inviteQuantityLabel" class="range-value">1 人</span></div></div>
+  <div class="form-group"><label for="inviteReason">申領理由</label><textarea id="inviteReason" maxlength="1000" placeholder="請說明邀請用途，勿填寫他人個資"></textarea></div><div class="form-actions"><button onclick="closeModal()">取消</button><button class="primary" onclick="submitInviteClaim(this)">送出申請</button></div>`);
+}
+async function submitInviteClaim(button){
+  if(!backendReady() || !currentUser || !fullMember()) return showToast("請先登入已啟用正式會員");
+  const quantity=Number($("inviteQuantity")?.value),reason=$("inviteReason")?.value.trim();
+  if(!Number.isInteger(quantity)||quantity<1||quantity>10||!reason) return showToast("請選擇數量並填寫理由");
+  button.disabled=true;const t=scope();
+  try {const {error}=await supabaseClient.from("invite_code_requests").insert({user_id:currentUser.id,reason,requested_quantity:quantity});if(!validScope(t))return;if(error) throw error;closeModal();showToast("申請已送出，等待人工審核");}
+  catch(error){if(validScope(t))showToast(error.code==="23505"?"已有待審核申請":"申請失敗："+error.message);}finally{button.disabled=false;}
+}
+/* 功能模組 */
+function openModule(module) {
+  closeDrawer();
+  if(module==="admin") return runAction(null,adminHome);
+  if(module==="volunteers") return runAction(null,openVolunteerForm);
+
+  const modules = {
+    about:{
+      title:"關於台派基地",
+      body:`
+        <div class="kicker">ABOUT TAIWAN BASE</div>
+        <h3>讓理念聚集，讓行動發生。</h3>
+        <p>台派基地是一個以台灣主體性為核心的公共交流與公民參與平台。</p>
+        <p>我們希望讓關心台灣的人能夠交流資訊、討論公共議題、提出行動構想，並留下參與紀錄。</p>
+        <div class="notice">基地重視台灣民主、自由、人權、公共討論與公民參與。鼓勵以事實、資料與理性討論為基礎交流。</div>
+      `
+    },
+    contact:{
+      title:"聯絡我們",
+      body:`
+        <p>如果你有合作、媒體、平台問題或功能建議，可以透過以下表單聯繫基地。</p>
+        <div class="form-group"><label>聯絡主旨</label>
+          <select id="contactSubject">
+            <option>網站問題回報</option><option>合作提案</option>
+            <option>媒體聯繫</option><option>功能建議</option><option>其他事項</option>
+          </select>
+        </div>
+        <div class="form-group"><label>聯絡 Email（選填）</label><input id="contactEmail" type="email" placeholder="你的電子郵件"></div>
+        <div class="form-group"><label>訊息內容</label><textarea id="contactMessage" placeholder="請描述你的需求"></textarea></div>
+        <div class="form-actions"><button class="primary" disabled>發送聯絡訊息（尚未開放）</button></div>
+        <p class="muted small">目前表單為前端介面，尚未連接寄信或資料庫服務。</p>
+      `
+    },
+    announcements:{
+      title:"基地公告",
+      body:`<p>基地重要公告、規範更新與活動通知集中於此。</p>
+      <div class="notice">正式版本將支援公告發布、來源連結、按讚、留言與彈幕互動。</div>`
+    },
+    news:{
+      title:"每日新聞中心",
+      body:`
+        <p>每日新聞蒐集、AI 摘要、分類與原始來源連結。</p>
+        <div class="feature-card"><h3>國際政治</h3><p>優先收錄 BBC 等可信國際媒體。</p></div>
+        <div class="feature-card"><h3>台灣公共事務</h3><p>以台灣主體性與可信台灣新聞來源為優先。</p></div>
+        <div class="notice">新聞自動蒐集、AI 摘要及排程需要後端排程與 AI 服務，尚未啟用。</div>
+      `
+    },
+    issues:{
+      title:"公共議題",
+      body:`<p>建立公共議題討論空間，讓會員提出問題、整理資訊與交流觀點。</p>
+      <div class="notice">預計支援議題分類、討論留言、來源引用、檢舉及管理員審核。</div>`
+    },
+    proposals:{
+      title:"公民行動提案",
+      body:`<p>提出具體行動構想，讓社群討論可執行的參與方式。</p>
+      <div class="notice">提案欄位將包含主題、目標、執行方式、地點、風險評估與參與意願。</div>`
+    },
+    activities:{
+      title:"活動與參與紀錄",
+      body:`<p>記錄活動、公共參與及社群行動歷程。</p>
+      <div class="notice">正式版本預計支援文字或圖片提交，並由管理員審核後公開。</div>`
+    },
+    volunteers:{
+      title:"志工招募專區",
+      body:`
+        <div class="kicker">VOLUNTEER PROGRAM</div>
+        <p>台派基地志工專區，邀請願意投入時間的人，一起協助平台運作與公共參與。</p>
+        <div class="feature-card"><h3>社群管理</h3><p>協助社群秩序、留言整理與檢舉初步分類。</p></div>
+        <div class="feature-card"><h3>內容編輯</h3><p>協助新聞整理、資料查核、議題摘要與公告編輯。</p></div>
+        <div class="feature-card"><h3>活動協作</h3><p>協助活動資訊整理、參與紀錄與志工聯繫。</p></div>
+        <div class="notice">志工申請僅開放會員提交，申請資料預設不公開。</div>
+        <div class="form-group"><label>想參與的志工類別</label>
+          <select id="volunteerType">
+            <option>社群管理</option><option>內容編輯</option><option>活動協作</option><option>其他</option>
+          </select>
+        </div>
+        <div class="form-group"><label>簡單介紹你想協助的事情</label><textarea id="volunteerIntro"></textarea></div>
+        <button class="primary" disabled>提交志工申請（尚未開放）</button>
+        <p class="muted small">申請表介面已建立，正式資料送出與審核功能尚未接通。</p>
+      `
+    },
+    popular:{
+      title:"每日熱門話題",
+      body:`<p>依據討論熱度整理每日熱門話題。</p>
+      <div class="notice">規劃每日排行，第一名話題最多延續七天。正式排名需要資料庫統計與排程。</div>`
+    },
+    history:{
+      title:"台灣歷史資料",
+      body:`<p>整理台灣歷史、民主發展、公共記憶與相關資料來源。</p>
+      <div class="notice">資料內容與來源連結將由管理端維護。</div>`
+    },
+    report:{
+      title:"檢舉與內容管理",
+      body:`
+        <p>會員可針對違反基地規範的內容提出檢舉，由管理員進行審核與處理。</p>
+        <div class="feature-card"><h3>檢舉處理項目</h3>
+          <p>疑似水軍、機器人或協同操弄；惡意引戰或蓄意擾亂社群秩序；針對個人；洗版、廣告或垃圾訊息；惡意散布不實資訊；侵犯隱私或公開他人個資；暴力威脅或違法內容；其他違反基地規範的行為。</p>
+        </div>
+        <div class="notice">檢舉門檻與處理規則由管理員在管理後台調整。</div>
+      `
+    }
+
+  };
+
+  const item = modules[module];
+  if (item) openModal(item.title,item.body);
+  if (module === "images") openImageModule();
+}
+
+function submitContact() {
+  const message = $("contactMessage")?.value.trim();
+  if (!message) return showToast("請輸入訊息內容");
+  showToast("聯絡表單介面已完成，寄送功能尚未接通");
+}
+
+const volunteerCategories = {community_moderation:'社群管理',information_research:'資訊研究',event_support:'活動協作',graphic_design:'平面設計',technical_development:'技術開發',administrative_support:'行政支援',other:'其他'};
+async function volunteerApplicationForm(){
+ if(!currentUser) return showToast('請先登入會員');
+ const t=scope();await loadPublicSettings();requireScope(t);
+ if(!settingsReady || window.publicSettings.volunteer_application_enabled!==true || (currentProfile?.role==='L0' && window.publicSettings.beta_volunteer_enabled!==true)) return showToast('目前暫停志工申請或無法確認設定');
+ if(currentProfile?.status!=='active') return showToast('僅開放已啟用會員');
+ openModal('志工招募專區',`<p>申請資料不公開，通過審核不代表取得管理權限。</p>${Object.entries(volunteerCategories).map(([k,v])=>`<label class="report-option"><input type="checkbox" name="volCat" value="${k}">${v}</label>`).join('')}<label>申請動機</label><textarea id="volMotivation" maxlength="3000"></textarea><label>技能及經驗（選填）</label><textarea id="volSkills" maxlength="5000"></textarea><label>每週可投入時間</label><select id="volTime"><option value="">請選擇</option><option value="under_2_hours">少於2小時</option><option value="2_to_5_hours">2至5小時</option><option value="5_to_10_hours">5至10小時</option><option value="over_10_hours">超過10小時</option><option value="flexible">彈性安排</option></select><label class="report-option"><input type="checkbox" id="volAgree">同意志工規範，尊重會員隱私及管理權限限制</label><button id="volSubmit" class="primary">提交申請</button>`);
+ $('volSubmit').onclick=()=>runAction($('volSubmit'),submitVolunteer);
+}
+async function submitVolunteer(){
+ const uid=currentUser?.id;
+ const args={p_categories:[...document.querySelectorAll('input[name=volCat]:checked')].map(x=>x.value),p_motivation:$('volMotivation').value.trim(),p_skills_experience:$('volSkills').value.trim(),p_weekly_availability:$('volTime').value,p_rules_agreement:$('volAgree').checked};
+ if(!uid||!args.p_categories.length||!args.p_motivation||!args.p_weekly_availability||!args.p_rules_agreement) throw Error('請完成必填欄位並同意規範');
+ const result=await rpc('submit_volunteer_application',args);
+ if(currentUser?.id!==uid)return;
+ if(result?.success!==true||result.status!=='pending')throw Error('無法確認申請結果');
+ openModal('志工申請已提交','<p>等待人工審核。</p><div id="volReceipt"></div>');
+ $('volReceipt').append(makeButton('撤回本次申請',async()=>{if(currentUser?.id!==uid)throw Error('登入身分已變更');if(!confirm('確定撤回申請？'))return;const r=await rpc('withdraw_volunteer_application',{p_application_id:result.application_id});if(r?.success!==true)throw Error('無法確認撤回結果');if(currentUser?.id===uid){closeModal();showToast('已撤回申請');}}));
+}
+
+/* 檢舉門檻拉桿 */
+function getReportThreshold() {
+  const value = Number(localStorage.getItem("tb_report_threshold"));
+  return Number.isFinite(value) && value >= 1 && value <= 100 ? value : 10;
+}
+function updateThresholdLabel(value) {
+  $("thresholdValue").textContent = value + "%";
+}
+function saveReportThreshold() {
+  const slider = $("reportThreshold");
+  if (!slider) return;
+  localStorage.setItem("tb_report_threshold",String(slider.value));
+  showToast("檢舉門檻已暫存為 " + slider.value + "%");
+}
+
+/* 圖片投稿與背板 */
+function openImageModule() {
+  selectedUploadFile=null;
+  openModal("彈幕背板圖片投稿",`
+    <p>會員可以投稿圖片。圖片通過管理員審核後，才會加入公開背板圖片池。</p>
+    <div class="notice">圖片流程：會員投稿 → 管理員審核 → 公開圖片池 → 首頁輪播 → 會員彈幕與圖片關聯。</div>
+    <div class="form-group"><label>選擇圖片</label>
+      <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewUpload(event)">
+    </div>
+    <img id="uploadPreview" class="image-preview hidden" alt="圖片預覽">
+    <div class="form-group"><label>圖片說明</label>
+      <textarea id="imageDescription" placeholder="簡單說明圖片內容或來源"></textarea>
+    </div>
+    <div class="form-actions"><button disabled>提交圖片審核（尚未開放）</button></div>
+    <hr>
+    <div class="section-title">公開背板圖片</div>
+    <div id="approvedImageList" class="small muted" style="margin-top:10px">尚未載入公開圖片。</div>
+    <p class="muted small">圖片格式：JPG、PNG、WebP。單張上限 5MB。請勿上傳侵權、個資或違法內容。</p>
+  `);
+  renderApprovedImageList();
+}
+
+function previewUpload(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+    showToast("只接受 JPG、PNG、WebP");
+    event.target.value = "";
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    showToast("圖片不可超過 5MB");
+    event.target.value = "";
+    return;
+  }
+
+  selectedUploadFile = file;
+  const preview = $("uploadPreview");
+  preview.src = URL.createObjectURL(file);
+  preview.classList.remove("hidden");
+}
+
+async function submitImage() { return showToast("圖片投稿尚未開放"); }
+
+async function loadApprovedImages() {
+  if (!backendReady()) return;
+
+  try {
+    const {data,error} = await supabaseClient
+      .from(IMAGE_TABLE)
+      .select("id,public_url,description")
+      .eq("status","approved")
+      .order("created_at",{ascending:false})
+      .limit(50);
+
+    if (error) throw error;
+    approvedImages = data || [];
+    renderApprovedImageList();
+    showCurrentBackdrop();
+  } catch(error) {
+    console.warn("圖片清單載入失敗",error.message);
+  }
+}
+
+function renderApprovedImageList() {
+  const target = $("approvedImageList");
+  if (!target) return;
+
+  if (!approvedImages.length) {
+    target.textContent = "目前沒有已審核的公開圖片。";
+    return;
+  }
+
+  target.innerHTML = "";
+  approvedImages.forEach((item,index) => {
+    const button = document.createElement("button");
+    button.textContent = "使用圖片 " + (index + 1);
+    button.style.margin = "4px";
+    button.onclick = () => {
+      currentImageIndex = index;
+      showCurrentBackdrop();
+      closeModal();
+    };
+    target.appendChild(button);
+  });
+}
+
+function showCurrentBackdrop() {
+  if (!approvedImages.length) return;
+  const item = approvedImages[currentImageIndex % approvedImages.length];
+  if (!item?.public_url) return;
+
+  $("backdrop").innerHTML = "";
+  const img = document.createElement("img");
+  img.src = item.public_url;
+  img.alt = item.description || "台派基地公開背板圖片";
+  $("backdrop").appendChild(img);
+  $("backdropLabel").textContent = "PUBLIC IMAGE / " + (currentImageIndex + 1);
+}
+
+setInterval(() => {
+  if (approvedImages.length > 1) {
+    currentImageIndex = (currentImageIndex + 1) % approvedImages.length;
+    showCurrentBackdrop();
+  }
+},15000);
+
+let quickTimer=null;
+const themeDefaults={surface:"#171d21",accent:"#c7cdd0",subtitle:"#aab8be",section:"#b0cbd9","section-line":"#8eafc0","news-text":"#e0e6e9","news-bg":"#253139"};
+const themeLabels={surface:"版面底色",accent:"主要標題色",subtitle:"副標題色",section:"分類標題色","section-line":"分類識別線色","news-text":"公告文字色","news-bg":"公告底色"};
+function readTheme(key){const v=localStorage.getItem("tb_theme_"+key);return /^#[0-9a-f]{6}$/i.test(v||"")?v:themeDefaults[key];}
+function applyTheme(){Object.keys(themeDefaults).forEach(key=>document.documentElement.style.setProperty("--"+key,readTheme(key)));}
+function previewTheme(){Object.keys(themeDefaults).forEach(key=>document.documentElement.style.setProperty("--"+key,$("theme-"+key).value));}
+function saveTheme(){Object.keys(themeDefaults).forEach(key=>localStorage.setItem("tb_theme_"+key,$("theme-"+key).value));applyTheme();showToast("色彩已儲存於此瀏覽器");}
+function resetTheme(){Object.keys(themeDefaults).forEach(key=>{$("theme-"+key).value=themeDefaults[key];});previewTheme();}
+const themePresets={科技銀:themeDefaults,深海藍:{surface:'#172b3e',accent:'#e1edf7',subtitle:'#a9c4db',section:'#79b9ed','section-line':'#79b9ed','news-text':'#e1edf7','news-bg':'#203b52'},墨綠:{surface:'#203229',accent:'#e1eee6',subtitle:'#a7c5b1',section:'#91c6a5','section-line':'#91c6a5','news-text':'#e1eee6','news-bg':'#30483a'},石墨灰:{surface:'#303030',accent:'#eeeeee',subtitle:'#bcbcbc',section:'#dddddd','section-line':'#999999','news-text':'#eeeeee','news-bg':'#444444'},暖色調:{surface:'#352b24',accent:'#f0e5d8',subtitle:'#d2bda7',section:'#c8a47e','section-line':'#c8a47e','news-text':'#f0e5d8','news-bg':'#49392c'}};
+function chooseTheme(name){Object.entries(themePresets[name]).forEach(([k,v])=>{$('theme-'+k).value=v;});previewTheme();}
+function openSettings(){openModal('基地設定',`<div class="section-title">介面色彩 · 即時預覽</div><div class="theme-preview" id="themePreview"><div class="theme-preview-head">台派基地</div><div class="theme-preview-news">基地公告｜歡迎來到台派基地</div><div class="theme-preview-main"><div>大家早安！<br>一起關心公共議題</div><aside><strong>即時留言</strong><br>000002｜會員<br>歡迎加入！</aside></div></div><div class="form-actions"><button onclick="$('themePreview').classList.add('phone')">手機預覽</button><button onclick="$('themePreview').classList.remove('phone')">電腦預覽</button></div><div class="form-actions">${Object.keys(themePresets).map(k=>`<button onclick="chooseTheme('${k}')">${k}</button>`).join('')}</div>${Object.keys(themeDefaults).map(k=>`<div class="theme-color-row"><label for="theme-${k}">${themeLabels[k]}</label><input type="color" id="theme-${k}" value="${readTheme(k)}" oninput="previewTheme()"></div>`).join('')}<div class="theme-save"><button onclick="resetTheme()">恢復預設</button><button onclick="closeModal()">取消</button><button class="primary" onclick="saveTheme();closeModal()">儲存色彩</button></div><hr><div class="form-group"><label>會員暱稱</label><input id="nicknameInput" value="${escapeHTML(currentProfile?.display_name||'')}" maxlength="20"><p class="muted small">暱稱每60天可修改一次。</p><button onclick="saveNickname()">儲存暱稱</button></div>`);if(innerWidth<=700)$('themePreview').classList.add('phone');}
+
+/* HTML 文字安全處理 */
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g,char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[char]));
+}
+
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("modalBg").classList.contains("open"))closeModal();else closeDrawer();}});
+
+const removedIds=new Set(), reactionState=new Map();
+function removeMessage(id){removedIds.add(id);document.querySelectorAll('[data-message-id]').forEach(n=>{if(n.dataset.messageId===id)n.remove()});localMessages=localMessages.filter(x=>x.id!==id);}
+async function rpc(name,args={}){if(!backendReady())throw Error('資料庫未連線');const t=scope();const {data,error}=await supabaseClient.rpc(name,args);requireScope(t);if(error)throw error;return data;}
+async function query(table,columns='*',filter=null){const t=scope();let q=supabaseClient.from(table).select(columns);if(filter)q=filter(q);const {data,error}=await q.limit(200);requireScope(t);if(error)throw error;return data||[];}
+async function runAction(button,fn){if(button&&(button.disabled||!button.isConnected))return;const t=scope();if(button)button.disabled=true;try{await fn();}catch(e){if(validScope(t))showToast(e.message||'操作失敗');}finally{if(button?.isConnected&&validScope(t))button.disabled=false;}}
+async function refreshReactions(){const uid=currentUser?.id;refreshReported().catch(console.warn);const ids=localMessages.map(x=>x.id).slice(-100);if(!ids.length||!backendReady())return;try{const rows=await rpc('get_danmaku_reactions',{p_danmaku_ids:ids});if(uid!==currentUser?.id)return;for(const r of rows){reactionState.set(r.danmaku_id,r);document.querySelectorAll('.chat-item[data-message-id]').forEach(n=>{if(n.dataset.messageId!==r.danmaku_id)return;for(const [k,v,c] of [['up','like',r.likes],['down','dislike',r.dislikes]]){const b=n.querySelector('.'+k);if(b){b.querySelector('span').textContent=c;b.classList.toggle('selected',r.my_reaction===v);b.setAttribute('aria-pressed',String(r.my_reaction===v));}}});}}catch(e){console.warn(e);}}
+async function reactTo(id,kind,b){if(currentProfile?.status!=='active')return showToast('請先登入已啟用會員');await runAction(b,async()=>{const v=kind==='up'?'like':'dislike';await rpc('set_danmaku_reaction',{p_danmaku_id:id,p_reaction:reactionState.get(id)?.my_reaction===v?'none':v});await refreshReactions();});}
+const reasons=['疑似水軍、機器人或協同操弄','惡意引戰或蓄意擾亂社群秩序','針對個人','洗版、廣告或垃圾訊息','惡意散布不實資訊','侵犯隱私或公開他人個資','暴力威脅或違法內容','其他違反基地規範的行為'];
+const reasonCodes=['suspected_bot','disruption','personal_targeting','spam','misinformation','privacy_violation','threat_or_illegal','other'];
+async function openReportPreview(item){if(currentUser){try{const rows=await rpc('get_my_reported_danmaku',{p_danmaku_ids:[item.id]});if(rows.length){await refreshReported();return showToast('你已經檢舉過此留言');}}catch(e){return showToast(e.message);}}if(currentProfile?.status!=='active')return showToast('僅開放已啟用會員');openModal('檢舉留言',`<p>${escapeHTML(item.message)}</p><p>依具體行為檢舉，政治觀點不同不等於違規。</p>${reasons.map((r,i)=>`<label class="report-option"><input type="radio" name="reportReason" value="${i}">${r}</label>`).join('')}<textarea id="reportNote" maxlength="500" placeholder="補充說明（選填）"></textarea><button id="submitReport">送出檢舉</button>`);$('submitReport').onclick=()=>runAction($('submitReport'),async()=>{const r=document.querySelector('input[name=reportReason]:checked');if(!r)throw Error('請選擇原因');await rpc('report_danmaku',{p_danmaku_id:item.id,p_reason:reasonCodes[Number(r.value)],p_detail:$('reportNote').value.trim()||null});closeModal();await refreshReported();showToast('檢舉已送交人工審核');});}
+async function saveNickname(){await runAction(null,async()=>{await rpc('change_display_name',{p_display_name:$('nicknameInput').value.trim()});await loadCurrentProfileForDanmaku();updateAuthStatus();$('nicknameInput').value=currentProfile?.display_name||'';showToast('暱稱已更新；新留言使用新暱稱');});}
+async function loadPublicSettings(){try{const rows=await query('site_settings_public','key,value');window.publicSettings=Object.fromEntries(rows.map(r=>[r.key,r.value]));settingsReady=true;}catch(e){settingsReady=false;console.warn(e);}}
+const oldOpenAuth=openAuth;openAuth=async function(){if(!currentUser){const t=scope();await loadPublicSettings();if(!validScope(t))return;return oldOpenAuth();}const t=scope();await loadCurrentProfileForDanmaku();requireScope(t);oldOpenAuth();const box=document.createElement('div');box.className='form-actions';if(currentProfile?.status==='pending')box.append(makeButton('會員資格申請',pendingApplication));if(fullMember())box.append(makeButton('我的邀請碼',myInvites));box.append(makeButton('我的處分',()=>showRows('我的處分',()=>rpc('get_my_sanctions'))));if(currentProfile?.role==='L5'&&currentProfile?.member_no==='000001')box.append(makeButton('最高管理員帳號救援',founderRecovery));$('modalBody').append(box);};
+async function founderRecovery(){
+ const uid=currentUser?.id;
+ if(!uid||currentProfile?.role!=='L5'||currentProfile?.member_no!=='000001')throw Error('僅最高管理員本人可使用');
+ openModal('最高管理員帳號救援','<p>僅恢復本人帳號及解除適用的有效處分，保留後端稽核紀錄。</p><label>救援理由（必填）</label><textarea id="founderReason" maxlength="3000"></textarea><button id="founderConfirm">確認救援</button>');
+ const b=$('founderConfirm');b.onclick=()=>runAction(b,async()=>{
+  const reason=$('founderReason').value.trim();if(!reason)throw Error('請填寫理由');
+  if(currentUser?.id!==uid)throw Error('登入身分已變更');
+  if(!confirm('確定執行本人帳號救援？'))return;
+  await rpc('founder_recover_account',{p_reason:reason});
+  if(currentUser?.id!==uid)return;
+  await loadCurrentProfileForDanmaku();if(currentUser?.id!==uid)return;updateAuthStatus();closeModal();showToast('救援請求已完成');
+ });
+}
+function makeButton(label,fn){const b=document.createElement('button');b.textContent=label;const epoch=identityEpoch;b.onclick=()=>{if(epoch===identityEpoch&&b.isConnected)return runAction(b,fn);};return b;}
+async function pendingApplication(){try{const rows=await query('membership_applications','status,created_at',q=>q.eq('user_id',currentUser.id).eq('status','pending'));if(rows.length){openModal('會員資格審核','<p>申請已提交，請等待管理員審核。</p>');return;}membershipForm();}catch(e){showToast(e.message);}}
+function membershipForm(){openModal('會員資格申請','<label>申請理由</label><textarea id="applyReason" maxlength="3000"></textarea><label>參與經驗</label><textarea id="applyExperience" maxlength="5000"></textarea><label class="report-option"><input type="checkbox" id="agreeRules">同意社群規範</label><label class="report-option"><input type="checkbox" id="agreeValues">認同台灣民主、自由、人權與自主決定權</label><button id="applySubmit">提交申請</button>');$('applySubmit').onclick=()=>runAction($('applySubmit'),async()=>{const t=scope();const {error}=await supabaseClient.from('membership_applications').insert({user_id:currentUser.id,reason:$('applyReason').value.trim(),participation_experience:$('applyExperience').value.trim(),community_rules_agreement:$('agreeRules').checked,taiwan_values_agreement:$('agreeValues').checked});requireScope(t);if(error)throw error;closeModal();showToast('已提交會員申請');});}
+async function myInvites(){await showRows('我的邀請碼',()=>query('invite_codes','code,max_uses,used_count,expires_at,revoked_at',q=>q.eq('assigned_to',currentUser.id)));}
+const labels={member_target:'操作對象',actor_member:'執行者',added_member:'加入者',removed_member:'移除者',added_at:'加入時間',removed_at:'移除時間',is_active:'觀察狀態',reviewer_member:'審核者',issued_member:'處分者',revoked_member:'撤銷者',decision:'處分方式',community_rules_agreement:'同意社群規範',taiwan_values_agreement:'認同基地價值',member_no:'會員編號',display_name:'暱稱',status:'狀態',role:'角色',reason:'理由',participation_experience:'參與經驗',requested_quantity:'使用人數',code:'邀請碼',max_uses:'使用上限',used_count:'已使用',expires_at:'有效期限',revoked_at:'撤銷時間',content:'留言',report_count:'檢舉數',created_at:'建立時間',sanction_type:'處分類型',starts_at:'開始時間',ends_at:'結束時間',action:'操作',target_type:'對象類型',review_note:'審核備註',key:'設定',value:'值',description:'說明',detail:'補充說明'};
+async function showRows(title,fetch,actions){const t=scope();const uid=currentUser?.id;const rows=await fetch();requireScope(t);if(uid!==currentUser?.id)return;if(['管理紀錄','會員審核','邀請碼申請','邀請碼管理','會員管理'].includes(title))await enrichRows(rows,title);requireScope(t);if(uid!==currentUser?.id)return;openModal(title,'<div id="dataRows"></div>');if(title!=='我的邀請碼'&&title!=='我的處分')$('modalBody').prepend(makeButton('返回管理入口',adminHome));const root=$('dataRows');if(!rows?.length){root.textContent='目前沒有資料';return;}for(const row of rows){const card=document.createElement('div');card.className='feature-card';for(const [k,v] of Object.entries(row)){if(!labels[k])continue;const p=document.createElement('p');p.textContent=labels[k]+'：'+(v==null?'—':typeof v==='object'?JSON.stringify(v):displayValue(k,v));card.append(p);}if(actions)actions(row,card);root.append(card);}}
+function askReason(){const r=prompt('請輸入操作理由');if(!r?.trim())throw Error('已取消操作');return r.trim();}
+function action(card,label,fn){card.append(makeButton(label,async()=>{await fn();showToast('操作成功');}));}
+async function adminHome(){if(!currentUser)return showToast('請先登入管理員帳號');const t=scope();await loadCurrentProfileForDanmaku();requireScope(t);if(currentProfile?.status!=='active'||!managementPermissions.size)return showToast('無管理權限');openModal('基地管理入口','<p class="muted">管理後台 · R9 整合測試</p><div id="adminActions"></div><p class="notice">每筆檢舉即進入人工審核。</p>');const root=$('adminActions');if(currentProfile.role==='L5'&&currentProfile.member_no==='000001'){root.append(makeButton('管理授權',()=>adminGrants()),makeButton('志工申請審核',()=>adminVolunteer(false)),makeButton('志工資格管理',()=>adminVolunteer(true)));}const items=[['觀察名單',()=>adminWatchlist()],['會員審核',adminApplications],['邀請碼申領審核',adminInviteRequests],...(currentProfile.role==='L5'?[['直接建立邀請碼',adminCreateCode]]:[]),['邀請碼管理',adminCodes],['會員管理',adminMembers],['檢舉審核',()=>adminCases(false)],...(currentProfile.role==='L5'?[['管理員檢舉案件',()=>adminCases(true)]]:[]),['全站設定',adminSettings],['管理紀錄',()=>showRows('管理紀錄',()=>rpc('admin_get_audit_logs'))]];const gates={'觀察名單':'watchlist.view','會員審核':'membership.review','邀請碼申領審核':'invite.review','直接建立邀請碼':'invite.create','邀請碼管理':'invite.view','會員管理':'member.view','檢舉審核':'report.view','管理員檢舉案件':'report.view','管理紀錄':'audit.view_scoped'};for(const [l,f] of items)if(l==='全站設定'?currentProfile.role==='L5':managementPermissions.has(gates[l]))root.append(makeButton(l,f));}
+async function adminApplications(){
+ const profiles=await query('profiles','id,member_no,display_name,status',q=>q.eq('status','pending').order('member_no'));
+ const apps=await query('membership_applications','*',q=>q.eq('status','pending').order('created_at'));
+ const map=new Map(profiles.map(p=>[p.id,p]));
+ await showRows('會員審核',async()=>apps.map(a=>({...a,member_no:map.get(a.user_id)?.member_no,display_name:map.get(a.user_id)?.display_name})),(r,c)=>{for(const [l,d] of [['核准','approved'],['駁回','rejected']])action(c,l,async()=>{await rpc('review_membership_application',{p_application_id:r.id,p_decision:d,p_review_note:askReason()});await adminApplications();});});
+ const root=$('dataRows');const heading=document.createElement('h3');heading.textContent='已註冊、尚未提交資格申請';root.append(heading);const submitted=new Set(apps.map(a=>a.user_id));if(profiles.length){const {data,error}=await supabaseClient.from('membership_applications').select('user_id').eq('status','pending').in('user_id',profiles.map(p=>p.id));if(error)throw error;for(const a of data||[])submitted.add(a.user_id);}const waiting=profiles.filter(p=>!submitted.has(p.id));if(!waiting.length){const p=document.createElement('p');p.textContent='目前沒有資料';root.append(p);}for(const r of waiting){const c=document.createElement('div');c.className='feature-card';c.textContent=r.member_no+'｜'+r.display_name+' — 尚未提交申請，不能核准';root.append(c);}const note=document.createElement('p');note.textContent='每區最多顯示200筆；請會員登入後提交資格申請。';root.append(note);
+}
+async function adminInviteRequests(){await showRows('邀請碼申請',()=>query('invite_code_requests','*',q=>q.eq('status','pending')),(r,c)=>{if(!currentUser||r.user_id===currentUser.id){const note=document.createElement('p');note.className='notice';note.textContent='本人申請，須由其他管理員審核';c.append(note);for(const label of ['核准','駁回']){const b=document.createElement('button');b.textContent=label;b.disabled=true;c.append(b);}return;}for(const [l,d] of [['核准','approved'],['駁回','rejected']])action(c,l,async()=>{if(!currentUser||r.user_id===currentUser.id)throw Error('不得審核自己的邀請碼申請');await rpc('review_invite_code_request',{p_request_id:r.id,p_decision:d,p_review_note:askReason()});await adminInviteRequests();});});}
+async function adminCreateCode(){
+ if(!currentUser||!(await rpc('is_admin')))return showToast('無管理權限');
+ openModal('直接建立邀請碼','<p>管理員直接核發，無須申請審核。有效期限7天。</p><label for="inviteUses">使用人數（1–10）</label><input id="inviteUses" type="number" min="1" max="10" step="1" value="1"><div class="form-actions"><button id="createInviteNow">建立邀請碼</button><button id="backInviteAdmin">返回管理入口</button></div><div id="inviteCreated" aria-live="polite"></div>');
+ $('backInviteAdmin').onclick=()=>adminHome();
+ const button=$('createInviteNow');
+ button.onclick=()=>runAction(button,async()=>{
+ const n=Number($('inviteUses').value);if(!Number.isInteger(n)||n<1||n>10)throw Error('請輸入1至10的整數');
+ if(!currentUser||!(await rpc('is_admin')))throw Error('無管理權限');
+ const result=await rpc('admin_create_invite_code',{p_max_uses:n,p_assigned_to:currentUser.id});
+ if(!result?.success||!result.code)throw Error('未取得核發結果，請先查看邀請碼管理');
+ const root=$('inviteCreated');root.replaceChildren();const label=document.createElement('p');label.textContent='邀請碼已建立（'+n+'人）';root.append(label);const code=document.createElement('input');code.readOnly=true;code.value=result.code;code.setAttribute('aria-label','已核發邀請碼');root.append(code);const expiry=document.createElement('p');expiry.textContent='有效期限：'+new Date(result.expires_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'});root.append(expiry);root.append(makeButton('複製邀請碼',async()=>{if(navigator.clipboard){await navigator.clipboard.writeText(code.value);showToast('已複製邀請碼');}else{code.select();showToast('請手動複製邀請碼');}}));root.append(makeButton('邀請碼管理',adminCodes));showToast('邀請碼已核發');
+ });
+}
+async function adminCodes(){await showRows('邀請碼管理',()=>query('invite_codes'),(r,c)=>{if(!r.revoked_at&&managementPermissions.has('invite.revoke'))action(c,'撤銷',async()=>{await rpc('admin_revoke_invite_code',{p_invite_code_id:r.id,p_reason:askReason()});await adminCodes();});});if(currentProfile?.role==='L5'&&managementPermissions.has('invite.create'))$('modalBody').prepend(makeButton('直接建立邀請碼',adminCreateCode));}
+async function adminMembers(search=''){
+ if(!managementPermissions.has('member.view'))throw Error('無管理權限');
+ await showRows('會員管理',()=>query('profiles','*',q=>{q=q.order('member_no');return search?q.eq('member_no',search):q;}),(r,c)=>{
+ if(currentProfile?.role==='L5'&&r.id!==currentUser.id&&['L1','L2','L3','L4'].includes(r.role)&&r.status==='active'){
+ const select=document.createElement('select');select.setAttribute('aria-label','新會員等級');for(const role of ['L1','L2','L3','L4']){const o=document.createElement('option');o.value=role;o.textContent=role;select.append(o);}select.value=r.role;c.append(select);action(c,'儲存角色',async()=>{if(select.value===r.role)throw Error('請選擇不同等級');await rpc('admin_change_member_role',{p_user_id:r.id,p_new_role:select.value,p_reason:askReason()});await adminMembers(search);});
+ }else{const p=document.createElement('p');p.textContent='角色調整僅限 L5 管理員操作其他已啟用的 L1–L4 會員。';c.append(p);}
+ if(r.id!==currentUser.id&&r.role!=='L5'&&r.status!=='pending'&&managementPermissions.has(r.status==='suspended'?'member.restore':'member.permanent_suspend'))action(c,r.status==='suspended'?'恢復':'停權',async()=>{await rpc('admin_change_member_status',{p_user_id:r.id,p_new_status:r.status==='suspended'?'active':'suspended',p_reason:askReason()});await adminMembers(search);});for(const flag of [true,false])if(currentProfile?.role==='L5'&&managementPermissions.has(flag?'watchlist.add':'watchlist.remove'))action(c,flag?'加入觀察':'解除觀察',()=>rpc('admin_set_watchlist',{p_user_id:r.id,p_is_active:flag,p_reason:askReason()}));action(c,'處分紀錄',()=>showRows('處分紀錄',()=>rpc('admin_get_member_sanctions',{p_user_id:r.id}),(x,k)=>{if(!x.revoked_at&&currentProfile?.role==='L5')action(k,'撤銷處分',()=>rpc('admin_revoke_sanction',{p_sanction_id:x.id,p_reason:askReason()}));}));});
+ const box=document.createElement('div');box.className='form-group';const input=document.createElement('input');input.placeholder='搜尋會員編號（例如 000002）';input.inputMode='numeric';input.maxLength=6;input.value=search;input.setAttribute('aria-label','會員編號');box.append(input);const go=async()=>{const v=input.value.trim();if(!/^\d{1,6}$/.test(v))throw Error('請輸入1至6位數字');await adminMembers(v.padStart(6,'0'));};box.append(makeButton('搜尋會員',go),makeButton('清除搜尋',()=>adminMembers()));input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runAction(null,go);}});$('modalBody').insertBefore(box,$('dataRows'));const note=document.createElement('p');note.textContent=search?'搜尋編號：'+search:'預設顯示前200筆，可搜尋完整會員編號。';box.append(note);
+}
+async function adminCases(adminOnly=false){const rows=await rpc('admin_get_moderation_cases');const ids=currentProfile?.role==='L5'?[...new Set(rows.map(r=>r.target_user_id))]:[];const roles=new Map();for(let i=0;i<ids.length;i+=100)for(const p of await query('profiles','id,role',q=>q.in('id',ids.slice(i,i+100))))roles.set(p.id,p.role);await showRows(adminOnly?'管理員檢舉案件':'檢舉案件',()=>Promise.resolve(rows.filter(r=>['L4','L5'].includes(roles.get(r.target_user_id))===adminOnly)),(r,c)=>{action(c,'檢舉詳情',()=>showRows('檢舉詳情',()=>rpc('admin_get_moderation_case_reports',{p_case_id:r.case_id})));for(const [l,d] of [['不成立','dismiss'],['警告','warning'],['移除本則留言','remove_message'],['暫時禁言','temporary_mute'],['暫時停權','temporary_suspend'],['永久停權','permanent_suspend']]){if(!['pending','reviewing'].includes(r.status)||!managementPermissions.has('report.review')||!managementPermissions.has(decisionPermission[d]))continue;if(r.target_user_id===currentUser.id&&!['dismiss','warning','remove_message'].includes(d))continue;action(c,l,()=>moderationForm(l,d,false,async(reason,end)=>{await rpc('admin_review_moderation_case',{p_case_id:r.case_id,p_decision:d,p_reason:reason,p_ends_at:end});await adminCases(adminOnly);}));}});}
+async function adminSettings(){if(currentProfile?.role!=='L5'||currentProfile?.member_no!=='000001')throw Error('僅最高管理員可操作');await showRows('全站設定',()=>query('site_settings','key,value,description'),(r,c)=>{if(['registration_enabled','danmaku_enabled','beta_danmaku_enabled','volunteer_application_enabled','beta_volunteer_enabled'].includes(r.key))action(c,r.value?'關閉':'開啟',async()=>{await rpc('admin_update_site_setting',{p_key:r.key,p_value:!r.value,p_reason:askReason()});await loadPublicSettings();await adminSettings();});});}
+
+async function refreshReported(){
+ const epoch=identityEpoch;const uid=currentUser?.id;const ids=[...new Set(localMessages.map(x=>x.id).filter(Boolean))];const found=new Set();
+ if(uid)for(let i=0;i<ids.length;i+=100){if(epoch!==identityEpoch)return;const rows=await rpc('get_my_reported_danmaku',{p_danmaku_ids:ids.slice(i,i+100)});for(const r of rows)found.add(r.danmaku_id);}
+ if(epoch!==identityEpoch||uid!==currentUser?.id)return;
+ document.querySelectorAll('.chat-item[data-message-id]').forEach(n=>{const b=n.querySelector('.report');if(!b)return;const yes=found.has(n.dataset.messageId);b.disabled=yes;b.title=yes?'已檢舉':'檢舉';b.setAttribute('aria-label',b.title);b.classList.toggle('selected',yes);b.innerHTML=actionIcons.report+(yes?'<span>已檢舉</span>':'');});
+}
+const translations={profiles:'會員',membership_applications:'會員申請',invite_code_requests:'邀請碼申請',invite_codes:'邀請碼',moderation_cases:'檢舉案件',site_settings:'全站設定',member_sanctions:'會員處分',quick_moderation:'快捷處分',update_watchlist:'更新觀察名單',change_role:'調整角色',suspend:'停權',restore:'恢復帳號',review_membership_application:'會員審核',review_invite_code_request:'邀請碼審核',create_invite_code:'核發邀請碼',revoke_invite_code:'撤銷邀請碼',review_moderation_case:'檢舉審核',revoke_sanction:'撤銷處分',update_setting:'更新設定',remove_message:'移除留言',temporary_mute:'暫時禁言',temporary_suspend:'暫時停權',permanent_suspend:'永久停權',warning:'警告',dismiss:'不成立',pending:'待審核',active:'已啟用',suspended:'停權',approved:'核准',rejected:'駁回'};
+function displayValue(k,v){if(k==='reason'&&reasonCodes.includes(v))return reasons[reasonCodes.indexOf(v)];if(k==='is_active')return v?'觀察中':'已解除';if(['action','target_type','decision','sanction_type','status'].includes(k))return translations[v]||String(v);if(k.endsWith('_at')&&v)return new Date(v).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'});return String(v);}
+async function enrichRows(rows,title){if(!rows?.length||['我的邀請碼','我的處分'].includes(title))return;
+ if(title==='管理紀錄'){for(const r of rows){r.actor_member=[r.admin_member_no,r.admin_display_name].filter(Boolean).join('｜');r.member_target=r.target_member_no?[r.target_member_no,r.target_display_name].filter(Boolean).join('｜'):(r.target_type==='site_settings'?'全站設定：'+r.target_id:'無指定會員');r.decision=r.new_data?.decision;r.ends_at=r.new_data?.ends_at;r.reason=r.reason||'未填寫理由';}return;}
+ const fields={user_id:'member_target',target_user_id:'member_target',reporter_id:'member_target',assigned_to:'member_target',admin_id:'actor_member',created_by:'actor_member',added_by:'added_member',removed_by:'removed_member',reviewed_by:'reviewer_member',issued_by:'issued_member',revoked_by:'revoked_member'};
+ const targets={membership_applications:'user_id',invite_code_requests:'user_id',invite_codes:'assigned_to',moderation_cases:'target_user_id',member_sanctions:'user_id'};
+ for(const r of rows){if(r.target_type==='profiles')r.target_user_id=r.target_id;else if(targets[r.target_type]&&r.target_id){const t=targets[r.target_type];const a=await query(r.target_type,t,q=>q.eq('id',r.target_id));r.target_user_id=a[0]?.[t];}if(r.new_data?.decision)r.decision=r.new_data.decision;if(r.target_type==='site_settings')r.member_target='全站設定：'+r.target_id;}
+ const ids=[...new Set(rows.flatMap(r=>Object.keys(fields).map(k=>r[k])).filter(Boolean))];const map=new Map();for(let i=0;i<ids.length;i+=100){for(const p of await query('profiles','id,member_no,display_name',q=>q.in('id',ids.slice(i,i+100))))map.set(p.id,p.member_no+'｜'+(p.display_name||''));}
+ for(const r of rows)for(const [k,label] of Object.entries(fields))if(r[k])r[label]=map.get(r[k])||'會員資料未取得';
+}
+const decisionPermission={dismiss:'report.review',warning:'member.warn',remove_message:'message.remove',temporary_mute:'member.mute',temporary_suspend:'member.suspend',permanent_suspend:'member.permanent_suspend'};
+async function moderationForm(label,decision,quick,submit){const uid=currentUser?.id;const timed=decision.startsWith('temporary');let cap=null;if(timed){const r=await rpc('get_my_management_duration_limits');if(uid!==currentUser?.id)return;const l=r?.limits?.[decisionPermission[decision]];if(l?.allowed!==true)throw Error('無處分權限');cap=l.max_minutes;if(cap!==null&&(!Number.isInteger(cap)||cap<1))throw Error('無法取得處分上限');}const optional=quick&&decision!=='temporary_suspend';const defaultMinutes=Math.min(10,cap??10);openModal(label,`<p class="notice">${decision==='remove_message'?'僅移除本則留言，不影響其他歷史留言。':'請確認操作內容。'}</p>${timed?`<label>處分期限 ${optional?'（選填，預設'+defaultMinutes+'分鐘）':'（必填）'}</label><div class="duration-row"><input id="modDuration" type="number" min="1" step="1" placeholder="${optional?'預設'+defaultMinutes:'輸入期限'}"><select id="modUnit"><option value="1">分鐘</option><option value="60">小時</option><option value="1440">天</option></select></div><div id="durationPresets" class="form-actions"></div><p>授權上限：${cap===null?'無職務上限':cap+' 分鐘'}</p><p id="durationSummary"></p>`:''}<label>理由（${optional?'選填':'必填'}）</label><textarea id="modReason" maxlength="3000"></textarea><button id="modConfirm" class="primary">確認執行</button>`);if(timed){const update=()=>{const raw=$('modDuration').value;const m=raw?Number(raw)*Number($('modUnit').value):optional?Math.min(10,cap??10):0;$('durationSummary').textContent=m>0&&Number.isFinite(m)?'預計解除：'+new Date(Date.now()+m*60000).toLocaleString('zh-TW'):'請設定期限';};for(const [n,u,l] of [[5,1,'5分鐘'],[10,1,'10分鐘'],[30,1,'30分鐘'],[1,60,'1小時'],[24,60,'24小時'],[7,1440,'7天']])if(cap===null||n*u<=cap)$('durationPresets').append(makeButton(l,()=>{$('modDuration').value=n;$('modUnit').value=u;update();}));$('modDuration').oninput=update;$('modUnit').onchange=update;update();}$('modConfirm').onclick=()=>runAction($('modConfirm'),async()=>{if(uid!==currentUser?.id)throw Error('登入身分已變更');const reason=$('modReason').value.trim();if(!optional&&!reason)throw Error('必須填寫理由');let end=null;if(timed){const raw=$('modDuration').value;if(raw||!optional||defaultMinutes<10){const n=raw?Number(raw):optional?defaultMinutes:0;if(!Number.isSafeInteger(n)||n<=0)throw Error('請輸入有效期限');const minutes=n*(raw?Number($('modUnit').value):1);if(cap!==null&&minutes>cap)throw Error('超過授權時間上限');const date=new Date(Date.now()+minutes*60000-1000);if(!Number.isFinite(date.getTime()))throw Error('期限無效');end=date.toISOString();}}await submit(reason,end);showToast('操作成功');});}
+async function quickManage(item){const uid=currentUser?.id;const initial=await rpc('admin_get_quick_moderation_state',{p_danmaku_id:item.id});if(uid!==currentUser?.id)return;openModal('快捷管理｜'+initial.member_no,`<p>${escapeHTML(initial.display_name||'')}｜${escapeHTML(initial.role)}</p><p>${escapeHTML(item.message)}</p><div id="quickActions"></div>`);const root=$('quickActions');let busy=false;const render=async(state)=>{if(uid!==currentUser?.id||!root.isConnected||busy)return;root.replaceChildren();const add=(label,fn,color,detail)=>{const b=makeButton(label,async()=>{busy=true;try{await fn();}finally{busy=false;if(root.isConnected)await refresh();}});b.classList.add('quick-state');if(color)b.classList.add(color);if(!fn)b.disabled=true;root.append(b);if(detail){const p=document.createElement('p');p.className='quick-detail';p.textContent=detail;root.append(p);}return b;};const info=s=>`執行者：${s.issued_by_member_no||'未知'}｜開始：${displayValue('starts_at',s.starts_at)}｜解除：${s.ends_at?displayValue('ends_at',s.ends_at):'無期限'}｜理由：${s.reason||'未填寫理由'}`;for(const [label,d] of [['移除本則留言','remove_message'],['暫時禁言','temporary_mute'],['暫時停權','temporary_suspend']]){const active=(state.sanctions||[]).filter(s=>s.type===d||(d==='temporary_suspend'&&s.type==='permanent_suspend'));const hidden=d==='remove_message'&&state.is_hidden;const blocked=d==='temporary_suspend'&&state.status==='suspended';if(hidden||active.length||blocked){add(label+'｜'+(hidden?'已移除':'生效中'),null,d==='temporary_mute'?'state-mute':'state-red',hidden?`執行者：${state.hidden_by_member_no||'未知'}｜${state.hidden_reason||'未填寫理由'}`:active.map(info).join('；')||'帳號已停權');for(const s of active.filter(x=>x.type!=='permanent_suspend'&&x.can_revoke===true))add('解除'+label,async()=>{await rpc('admin_revoke_sanction',{p_sanction_id:s.id,p_reason:askReason()});});}else if(state.permissions?.[decisionPermission[d]]===true)add(label,()=>moderationForm(label,d,true,async(reason,end)=>{await rpc('admin_quick_moderate',{p_danmaku_id:item.id,p_decision:d,p_reason:reason,p_ends_at:end});if(d==='remove_message')removeMessage(item.id);await quickManage(item);}));}const w=state.watchlist;if(w?.is_active){add('觀察名單｜觀察中',null,'state-watch',`執行者：${w.added_by_member_no||'未知'}｜${w.reason}`);if(w.can_remove===true)add('解除觀察',()=>rpc('admin_set_watchlist',{p_user_id:state.user_id,p_is_active:false,p_reason:askReason()}));}else if(state.permissions?.['watchlist.add']===true)add('加入觀察名單',()=>rpc('admin_set_watchlist',{p_user_id:state.user_id,p_is_active:true,p_reason:askReason()}));if(state.permissions?.['member.view']===true)add('查看會員資料',()=>adminMembers(state.member_no));};let loading=false;const refresh=async()=>{if(uid!==currentUser?.id||loading||busy||!root.isConnected)return;loading=true;try{await render(await rpc('admin_get_quick_moderation_state',{p_danmaku_id:item.id}));}catch(e){root.replaceChildren();root.textContent='無法取得最新管理狀態：'+e.message;}finally{loading=false;}};await render(initial);quickTimer=setInterval(refresh,5000);}
+
+setInterval(()=>{if(backendReady())refreshReactions();},15000);
+
+/* 首次載入：彈幕只顯示資料庫中的真實會員訊息，不再隨機產生假彈幕 */
+applyTheme();
+setChatCollapsed(localStorage.getItem("tb_chat_collapsed")==="true");
+
+
+const volStatus={pending:'待審核',approved:'已核准',rejected:'未通過',withdrawn:'已撤回',active:'有效',resigned:'已退出',revoked:'已撤銷'};
+const volTimes={under_2_hours:'少於2小時','2_to_5_hours':'2至5小時','5_to_10_hours':'5至10小時',over_10_hours:'超過10小時',flexible:'彈性安排'};
+function volCard(root,r){const c=document.createElement('div');c.className='feature-card';const fields={member_no:'會員編號',display_name:'暱稱',role:'等級',account_status:'帳號狀態',status:'狀態',categories:'類別',motivation:'動機',skills_experience:'技能及經驗',weekly_availability:'每週時間',created_at:'申請時間',review_note:'審核理由',reviewed_at:'審核時間',reviewer_member_no:'審核者',joined_at:'加入時間',ended_at:'結束時間',end_reason:'結束理由',unexpired_moderator_grants:'未過期MOD授權數'};for(const [k,l] of Object.entries(fields)){if(r[k]==null)continue;const p=document.createElement('p');p.textContent=l+'：'+(k==='categories'?r[k].map(x=>volunteerCategories[x]||x).join('、'):k==='weekly_availability'?volTimes[r[k]]||r[k]:k==='status'?volStatus[r[k]]||r[k]:displayValue(k,r[k]));c.append(p);}root.append(c);return c;}
+function volGuard(uid,root){if(!uid||currentUser?.id!==uid||!root.isConnected)throw Error('登入身分或畫面已變更');}
+async function volMutation(uid,root,name,args){volGuard(uid,root);const r=await rpc(name,args);if(r?.success!==true)throw Error('無法確認操作結果');if(currentUser?.id!==uid||!root.isConnected)return false;return true;}
+async function openVolunteerForm(){if(!currentUser)return showToast('請先登入會員');const uid=currentUser.id;const st=await rpc('get_my_volunteer_state');if(uid!==currentUser?.id)return;if(st?.success!==true)throw Error('無法取得志工狀態');openModal('志工專區','<div id="volState"></div>');const root=$('volState');const note=document.createElement('p');note.textContent=st.can_apply?'目前可申請志工':st.has_pending_application?'已有待審核申請':st.has_active_membership?'已有有效志工資格':!st.global_enabled||st.role==='L0'&&!st.beta_enabled?'目前暫停招募':!st.account_eligible?'帳號目前不符合申請資格':st.next_apply_at?'最早重新申請時間：'+displayValue('created_at',st.next_apply_at):'目前無法申請';root.append(note);if(st.can_apply===true)root.append(makeButton('新增志工申請',()=>{volGuard(uid,root);return volunteerApplicationForm();}));for(const [label,rows] of [['歷史申請（最近50筆）',st.applications],['志工資格（最近50筆）',st.memberships]]){const h=document.createElement('h3');h.textContent=label;root.append(h);if(!rows?.length){const p=document.createElement('p');p.textContent='目前沒有紀錄';root.append(p);}for(const r of rows||[]){const c=volCard(root,r);if(label.startsWith('歷史')&&r.can_withdraw===true)c.append(makeButton('撤回申請',async()=>{if(!confirm('確定撤回？'))return;if(await volMutation(uid,root,'withdraw_volunteer_application',{p_application_id:r.id}))await openVolunteerForm();}));if(label.startsWith('志工資格')&&r.status==='active')c.append(makeButton('主動退出志工',async()=>{if(!confirm('退出將同步撤銷志工管理授權，確定退出？'))return;const reason=prompt('退出理由（選填）');if(reason===null)return;if(await volMutation(uid,root,'resign_volunteer_membership',{p_membership_id:r.id,p_reason:reason.trim()||null})){await loadCurrentProfileForDanmaku();if(uid===currentUser?.id){updateAuthStatus();await openVolunteerForm();}}}));}}}
+async function adminVolunteer(members,status=members?'active':'pending',offset=0){const uid=currentUser?.id;if(!uid||currentProfile?.role!=='L5'||currentProfile?.member_no!=='000001')throw Error('僅最高管理員可操作');const result=await rpc(members?'admin_get_volunteer_members':'admin_get_volunteer_applications',{p_status:status,p_limit:50,p_offset:offset});if(uid!==currentUser?.id)return;if(result?.success!==true)throw Error('無法取得志工資料');openModal(members?'志工資格管理':'志工申請審核','<div id="volAdmin"></div>');const root=$('volAdmin');root.append(makeButton('返回管理入口',adminHome));const select=document.createElement('select');for(const k of members?['active','resigned','revoked','all']:['pending','approved','rejected','withdrawn','all']){const o=document.createElement('option');o.value=k;o.textContent=volStatus[k]||'全部';select.append(o);}select.value=status;select.onchange=()=>runAction(null,()=>adminVolunteer(members,select.value));root.append(select);const p=document.createElement('p');p.textContent='共 '+result.total+' 筆';root.append(p);for(const r of (members?result.members:result.applications)||[]){const c=volCard(root,r);if(!members&&r.status==='pending'&&!r.is_own_application){for(const d of ['approved','rejected']){if(d==='approved'&&(r.account_status!=='active'||r.has_active_suspension||r.has_active_membership))continue;c.append(makeButton(d==='approved'?'核准':'駁回',async()=>{const reason=askReason();if(!confirm('確認審核決定？'))return;if(await volMutation(uid,root,'admin_review_volunteer_application',{p_application_id:r.id,p_decision:d,p_review_note:reason}))await adminVolunteer(members,status,offset);}));}}if(members&&r.status==='active'&&r.member_no!=='000001')c.append(makeButton('撤銷志工資格',async()=>{const reason=askReason();if(!confirm('確認撤銷資格及相關管理授權？'))return;if(await volMutation(uid,root,'admin_revoke_volunteer_membership',{p_membership_id:r.id,p_reason:reason}))await adminVolunteer(members,status,offset);}));}if(offset>0)root.append(makeButton('上一頁',()=>adminVolunteer(members,status,Math.max(0,offset-50))));if(offset+50<result.total)root.append(makeButton('下一頁',()=>adminVolunteer(members,status,offset+50)));}
+
+function grantFounder(){return currentProfile?.role==='L5'&&currentProfile?.member_no==='000001'&&currentProfile?.status==='active';}
+function managementLine(root,label,value){const p=document.createElement('p');p.textContent=label+'：'+String(value??'無');root.append(p);}
+async function adminWatchlist(offset=0){const uid=currentUser?.id;const r=await rpc('admin_get_watchlist',{p_limit:50,p_offset:offset});if(uid!==currentUser?.id)return;if(r?.success!==true)throw Error('查詢失敗');openModal('觀察名單','<div id="watchAdmin"></div>');const root=$('watchAdmin');root.append(makeButton('返回管理入口',adminHome));managementLine(root,'有效紀錄',r.total);for(const w of r.watchlist){const c=document.createElement('div');c.className='form-group';root.append(c);managementLine(c,'會員',w.member_no+'｜'+w.display_name+'｜'+w.role);managementLine(c,'理由',w.reason);managementLine(c,'加入時間',displayValue('added_at',w.added_at));managementLine(c,'執行者',w.added_by_member_no);if(w.can_remove===true)c.append(makeButton('解除觀察',async()=>{if(await volMutation(uid,root,'admin_set_watchlist',{p_user_id:w.user_id,p_is_active:false,p_reason:askReason()}))await adminWatchlist(Math.max(0,offset-(r.watchlist.length===1?50:0)));}));}if(offset>0)root.append(makeButton('上一頁',()=>adminWatchlist(offset-50)));if(offset+50<r.total)root.append(makeButton('下一頁',()=>adminWatchlist(offset+50)));}
+const grantModKeys=['member.mute','member.unmute','message.remove','member.warn','watchlist.view','watchlist.add','audit.view_scoped'];
+const grantAdminKeys=[...grantModKeys,'member.suspend','member.unsuspend','watchlist.remove','report.view','report.review','member.view','member.permanent_suspend','member.restore','membership.review','invite.view','invite.review','invite.create','invite.revoke'];
+async function adminGrants(status='all',offset=0){if(!grantFounder())throw Error('僅最高管理員可操作');const uid=currentUser?.id;const r=await rpc('admin_get_management_grants',{p_status:status,p_limit:50,p_offset:offset});if(uid!==currentUser?.id||!grantFounder())return;if(r?.success!==true)throw Error('查詢失敗');openModal('管理授權','<div id="grantAdmin"></div>');const root=$('grantAdmin');root.append(makeButton('返回管理入口',adminHome),makeButton('核發個別權限',grantForm));const sel=document.createElement('select');for(const [k,l] of Object.entries({all:'全部',active:'有效',expired:'過期',revoked:'撤銷',inactive:'無效'})){const o=document.createElement('option');o.value=k;o.textContent=l;sel.append(o);}sel.value=status;sel.onchange=()=>runAction(null,()=>adminGrants(sel.value));root.append(sel);managementLine(root,'紀錄數',r.total);for(const g of r.grants){const c=document.createElement('div');c.className='form-group';root.append(c);managementLine(c,'會員',g.member_no+'｜'+g.display_name);managementLine(c,'權限',g.management_role_name+'｜'+g.permission_name);managementLine(c,'狀態',g.grant_status);managementLine(c,'期限',g.expires_at?displayValue('expires_at',g.expires_at):'無期限');managementLine(c,'處分上限（分鐘）',g.max_duration_minutes);managementLine(c,'核發理由',g.grant_reason);if(g.revoked_at)managementLine(c,'撤銷理由',g.revoke_reason);else c.append(makeButton('撤銷授權',async()=>{const reason=askReason();if(!confirm('確認撤銷此項授權？'))return;if(await volMutation(uid,root,'admin_revoke_management_grant',{p_grant_id:g.id,p_reason:reason}))await adminGrants(status,0);}));}if(offset>0)root.append(makeButton('上一頁',()=>adminGrants(status,offset-50)));if(offset+50<r.total)root.append(makeButton('下一頁',()=>adminGrants(status,offset+50)));}
+function grantForm(){if(!grantFounder())throw Error('僅最高管理員可操作');const uid=currentUser?.id;openModal('核發個別管理權限','<div id="grantFormRoot"><label>會員編號</label><input id="grantMember" maxlength="6" inputmode="numeric"><label>職務</label><select id="grantRole"><option value="moderator">MOD</option><option value="admin">L4</option></select><label>權限</label><select id="grantKey"></select><label>任期（天，留空使用預設）</label><input id="grantDays" type="number" min="1" max="365"><label>處分上限（分鐘，留空使用預設）</label><input id="grantMinutes" type="number" min="1"><label>理由</label><textarea id="grantReason" maxlength="3000"></textarea><div id="grantButtons"></div></div>');const root=$('grantFormRoot');const update=()=>{const timed=['member.mute','member.suspend'].includes($('grantKey').value);$('grantMinutes').disabled=!timed;if(!timed)$('grantMinutes').value='';$('grantMinutes').max=$('grantRole').value==='moderator'?60:525600;};const keys=()=>{$('grantKey').replaceChildren();for(const k of $('grantRole').value==='moderator'?grantModKeys:grantAdminKeys){const o=document.createElement('option');o.value=k;o.textContent=k;$('grantKey').append(o);}update();};$('grantRole').onchange=keys;$('grantKey').onchange=update;keys();$('grantButtons').append(makeButton('確認核發',async()=>{volGuard(uid,root);if(!grantFounder())throw Error('權限已變更');const no=$('grantMember').value.trim();if(!/^\d{6}$/.test(no))throw Error('請輸入六位會員編號');const role=$('grantRole').value,key=$('grantKey').value,reason=$('grantReason').value.trim();const days=$('grantDays').value?Number($('grantDays').value):null;const minutes=$('grantMinutes').value?Number($('grantMinutes').value):null;if(!reason||days!==null&&(!Number.isInteger(days)||days<1||days>365)||minutes!==null&&(!Number.isInteger(minutes)||minutes<1||minutes>Number($('grantMinutes').max)))throw Error('請確認理由及期限');const rows=await query('profiles','id,member_no,display_name,role',q=>q.eq('member_no',no));volGuard(uid,root);if(rows.length!==1)throw Error('找不到會員');if(!confirm('確認核發 '+no+' '+rows[0].display_name+'：'+key+'？'))return;if(await volMutation(uid,root,'admin_grant_management_permission',{p_user_id:rows[0].id,p_role_key:role,p_permission_key:key,p_reason:reason,p_term_days:days,p_max_duration_minutes:minutes}))await adminGrants();}),makeButton('返回',()=>adminGrants()));}
+
+initSupabase();
+</script>
+</body>
+</html>
