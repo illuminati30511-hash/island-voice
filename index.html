@@ -543,7 +543,7 @@ input[type=color] {max-width:100%;height:38px;cursor:pointer}
 
     <div class="nav-group">社群功能</div>
     <button class="nav-button" onclick="openModule('images')">彈幕背板圖片投稿</button>
-    <button class="nav-button" onclick="openModule('popular')">每日熱門話題</button>
+
     <button class="nav-button" onclick="openModule('history')">台灣歷史資料</button>
 
     <div class="nav-group">會員與管理</div>
@@ -1291,15 +1291,30 @@ function openModule(module) {
         <p class="muted small">申請表介面已建立，正式資料送出與審核功能尚未接通。</p>
       `
     },
-    popular:{
-      title:"每日熱門話題",
-      body:`<p>依據討論熱度整理每日熱門話題。</p>
-      <div class="notice">規劃話題統計規劃中。公告依活動與議題的有效期間顯示。</div>`
-    },
     history:{
       title:"台灣歷史資料",
-      body:`<p>整理台灣歷史、民主發展、公共記憶與相關資料來源。</p>
-      <div class="notice">資料內容與來源連結將由管理端維護。</div>`
+      body:`
+        <p>從二二八事件到首次總統直選，循著檔案與史料認識台灣的民主路。</p>
+        <article class="feature-card">
+          <h3><time datetime="1947-02-28">1947 年 2 月 28 日</time>｜二二八事件</h3>
+          <p>台北的緝菸衝突引發抗議，消息經廣播傳向各地。事件處理委員會提出政治改革要求，隨後政府派兵鎮壓。</p>
+          <a href="https://www.228.org.tw/exhibitions/regular/2021-06-25" target="_blank" rel="noopener noreferrer">二二八事件紀念基金會常設展</a>
+        </article>
+        <article class="feature-card">
+          <h3><time datetime="1980-03-18">1980 年 3 月 18 日</time>｜美麗島大審開庭</h3>
+          <p>美麗島事件後，軍法審判在景美看守所展開。法庭開放旁聽，媒體報導讓社會看見被告與辯護律師的主張。</p>
+          <a href="https://tcmb.culture.tw/zh-tw/detail?id=301972&amp;indexCode=Culture_Object" target="_blank" rel="noopener noreferrer">國家文化記憶庫軍法處第一法庭紀錄</a>
+        </article>
+        <article class="feature-card">
+          <h3><time datetime="1987-07-15">1987 年 7 月 15 日</time>｜台灣解嚴</h3>
+          <p>在民間持續爭取解嚴後，台灣的戒嚴令自這天零時解除。金門與馬祖後來於 1992 年 11 月 7 日解嚴。</p>
+          <a href="https://art.archives.gov.tw/tw/art/1586.html" target="_blank" rel="noopener noreferrer">國家發展委員會檔案管理局解嚴檔案</a>
+        </article>
+        <article class="feature-card">
+          <h3><time datetime="1996-03-23">1996 年 3 月 23 日</time>｜首次總統直選</h3>
+          <p>台灣選民首次透過一人一票直接選出總統與副總統。</p>
+          <a href="https://www.th.gov.tw/Epaper_Content/238/9126/" target="_blank" rel="noopener noreferrer">國史館臺灣文獻館總統直選史料</a>
+        </article>`
     },
     report:{
       title:"檢舉與內容管理",
