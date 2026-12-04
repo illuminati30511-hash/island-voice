@@ -595,6 +595,7 @@ let currentImageIndex = 0;
 let selectedUploadFile = null;
 
 let tickerPublished = [];
+let tickerNews = [];
 const tickerAnnouncements = [
   "歡迎來到台派基地｜建立台灣主體性的公共交流空間",
   "基地功能持續建置中｜歡迎會員參與公共議題與公民提案",
@@ -754,6 +755,22 @@ function renderTicker() {
     const text=document.createElement("span"); text.textContent=message;
     item.append(tag,text); target.append(item);
   });
+  const cutoff = Date.now() - 36 * 60 * 60 * 1000;
+  for (const item of tickerNews) {
+    if (Date.parse(item.publishedAt) < cutoff) continue;
+    const link = document.createElement("a");
+    link.className = "ticker-item ticker-announcement";
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const tag = document.createElement("span");
+    tag.className = "news-tag";
+    tag.textContent = item.source;
+    const title = document.createElement("span");
+    title.textContent = item.title;
+    link.append(tag, title);
+    target.append(link);
+  }
 }
 renderTicker();
 function toggleTickerPause(){
@@ -1244,13 +1261,48 @@ async function submitInviteClaim(button){
 }
 /* 功能模組 */
 
+let newsRequest;
+let cachedNews;
+let newsCacheUntil = 0;
+
+async function getNews() {
+  if (cachedNews && Date.now() < newsCacheUntil) return cachedNews;
+  if (newsRequest) return newsRequest;
+  newsRequest = (async () => {
+    const response = await fetch("/.netlify/functions/news", {signal: AbortSignal.timeout(11000)});
+    if (!response.ok) throw Error("無法取得新聞來源");
+    const {sections} = await response.json();
+    if (!Array.isArray(sections)) throw Error("新聞格式異常");
+    cachedNews = sections;
+    newsCacheUntil = Date.now() + (sections.every(section => section.available) ? 900000 : 120000);
+    return sections;
+  })();
+  try {
+    return await newsRequest;
+  } finally {
+    newsRequest = undefined;
+  }
+}
+
+async function refreshTickerNews() {
+  if (document.hidden) return;
+  try {
+    const sections = await getNews();
+    const next = sections.flatMap(section => section.items.slice(0, 1)
+      .map(item => ({...item, source: section.source})));
+    if (JSON.stringify(tickerNews) === JSON.stringify(next)) return;
+    tickerNews = next;
+  } catch {
+    tickerNews = tickerNews.filter(item => Date.now() - Date.parse(item.publishedAt) < 36 * 60 * 60 * 1000);
+  }
+  renderTicker();
+}
+
 async function openNews() {
   openModal("每日新聞中心", '<div id="newsList" aria-live="polite"><p>正在取得新聞標題…</p></div>');
   const root = $("newsList");
   try {
-    const response = await fetch("/.netlify/functions/news", {signal: AbortSignal.timeout(11000)});
-    if (!response.ok) throw Error("無法取得新聞來源");
-    const {sections} = await response.json();
+    const sections = await getNews();
     if (!root.isConnected) return;
     root.replaceChildren();
     for (const section of sections) {
@@ -1907,6 +1959,9 @@ function supportReplyForm(row,appeals) {
 }
 
 initSupabase();
+refreshTickerNews();
+setInterval(refreshTickerNews, 15 * 60 * 1000);
+document.addEventListener("visibilitychange", refreshTickerNews);
 refreshCommunityTicker();
 setInterval(() => {
   if (tickerPublished.some(row => row.ends_at && Date.parse(row.ends_at) <= Date.now())) {
