@@ -657,6 +657,8 @@ function triggerBurst(button) {
 }
 
 /* Supabase */
+let communityAuthReady = Promise.resolve();
+
 function initSupabase() {
   if (!window.supabase || !SUPABASE_ANON_KEY ||
       SUPABASE_ANON_KEY.includes("請在這裡")) {
@@ -674,14 +676,20 @@ function initSupabase() {
     subscribeDanmaku();
 
     // INITIAL_SESSION supplies the initial identity; avoid competing getSession reads.
+    let resolveCommunityAuth;
+    communityAuthReady = new Promise(resolve => { resolveCommunityAuth = resolve; });
     supabaseClient.auth.onAuthStateChange((_event,session) => {
       const changed = adoptIdentity(session?.user || null);
       const epoch = identityEpoch;
       setTimeout(async () => {
         if (epoch !== identityEpoch) return;
-        await loadCurrentProfileForDanmaku();
-        if (epoch !== identityEpoch) return;
-        updateAuthStatus();
+        try {
+          await loadCurrentProfileForDanmaku();
+          if (epoch !== identityEpoch) return;
+          updateAuthStatus();
+        } finally {
+          if (epoch === identityEpoch) resolveCommunityAuth();
+        }
         if (changed) await refreshReactions();
       }, 0);
     });
@@ -689,6 +697,7 @@ function initSupabase() {
     loadRecentDanmaku();
     loadPublicSettings();
   } catch(error) {
+    communityAuthReady = Promise.resolve();
     console.error(error);
     showToast("Supabase 初始化失敗，請檢查設定");
   }
@@ -1567,7 +1576,7 @@ async function refreshReported(){
  if(epoch!==identityEpoch||uid!==currentUser?.id)return;
  document.querySelectorAll('.chat-item[data-message-id]').forEach(n=>{const b=n.querySelector('.report');if(!b)return;const yes=found.has(n.dataset.messageId);b.disabled=yes;b.title=yes?'已檢舉':'檢舉';b.setAttribute('aria-label',b.title);b.classList.toggle('selected',yes);b.innerHTML=actionIcons.report+(yes?'<span>已檢舉</span>':'');});
 }
-const translations={profiles:'會員',membership_applications:'會員申請',invite_code_requests:'邀請碼申請',invite_codes:'邀請碼',moderation_cases:'檢舉案件',site_settings:'全站設定',member_sanctions:'會員處分',quick_moderation:'快捷處分',update_watchlist:'更新觀察名單',change_role:'調整角色',suspend:'停權',restore:'恢復帳號',review_membership_application:'會員審核',review_invite_code_request:'邀請碼審核',create_invite_code:'核發邀請碼',revoke_invite_code:'撤銷邀請碼',review_moderation_case:'檢舉審核',revoke_sanction:'撤銷處分',update_setting:'更新設定',remove_message:'移除留言',temporary_mute:'暫時禁言',temporary_suspend:'暫時停權',permanent_suspend:'永久停權',warning:'警告',dismiss:'不成立',pending:'待審核',active:'已啟用',suspended:'停權',approved:'核准',rejected:'駁回'};
+const translations={community_content:'公共內容',member_support:'私密聯絡與申訴',publish_community_announcement:'發布公告',review_community_content:'審核或下架內容',close_member_support:'私密案件結案',profiles:'會員',membership_applications:'會員申請',invite_code_requests:'邀請碼申請',invite_codes:'邀請碼',moderation_cases:'檢舉案件',site_settings:'全站設定',member_sanctions:'會員處分',quick_moderation:'快捷處分',update_watchlist:'更新觀察名單',change_role:'調整角色',suspend:'停權',restore:'恢復帳號',review_membership_application:'會員審核',review_invite_code_request:'邀請碼審核',create_invite_code:'核發邀請碼',revoke_invite_code:'撤銷邀請碼',review_moderation_case:'檢舉審核',revoke_sanction:'撤銷處分',update_setting:'更新設定',remove_message:'移除留言',temporary_mute:'暫時禁言',temporary_suspend:'暫時停權',permanent_suspend:'永久停權',warning:'警告',dismiss:'不成立',pending:'待審核',active:'已啟用',suspended:'停權',approved:'核准',rejected:'駁回'};
 function displayValue(k,v){if(k==='reason'&&reasonCodes.includes(v))return reasons[reasonCodes.indexOf(v)];if(k==='is_active')return v?'觀察中':'已解除';if(['action','target_type','decision','sanction_type','status'].includes(k))return translations[v]||String(v);if(k.endsWith('_at')&&v)return new Date(v).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'});return String(v);}
 async function enrichRows(rows,title){if(!rows?.length||['我的邀請碼','我的處分'].includes(title))return;
  if(title==='管理紀錄'){for(const r of rows){r.actor_member=[r.admin_member_no,r.admin_display_name].filter(Boolean).join('｜');r.member_target=r.target_member_no?[r.target_member_no,r.target_display_name].filter(Boolean).join('｜'):(r.target_type==='site_settings'?'全站設定：'+r.target_id:'無指定會員');r.decision=r.new_data?.decision;r.ends_at=r.new_data?.ends_at;r.reason=r.reason||'未填寫理由';}return;}
@@ -1636,6 +1645,7 @@ async function refreshCommunityTicker() {
 }
 
 async function openCommunity(kind, manage = false, offset = 0, mine = false) {
+  await communityAuthReady;
   const rows = await rpc("list_community_content", {
     p_kind:kind, p_manage:manage, p_offset:offset, p_mine:mine
   });
