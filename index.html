@@ -533,6 +533,7 @@ input[type=color] {max-width:100%;height:38px;cursor:pointer}
     <button class="nav-button" onclick="openModule('contact')">聯絡我們</button>
     <button class="nav-button" onclick="openModule('appeals')">處分申訴</button>
     <button class="nav-button" onclick="openModule('announcements')">基地公告</button>
+    <button class="nav-button" onclick="openModule('news')">每日新聞中心</button>
 
     <div class="nav-group">公共參與</div>
     <button class="nav-button" onclick="openModule('issues')">公共議題</button>
@@ -1242,8 +1243,42 @@ async function submitInviteClaim(button){
   catch(error){if(validScope(t))showToast(error.code==="23505"?"已有待審核申請":"申請失敗："+error.message);}finally{button.disabled=false;}
 }
 /* 功能模組 */
+
+async function openNews() {
+  openModal("每日新聞中心", '<div id="newsList" aria-live="polite"><p>正在取得新聞標題…</p></div>');
+  const root = $("newsList");
+  try {
+    const response = await fetch("/.netlify/functions/news", {signal: AbortSignal.timeout(11000)});
+    if (!response.ok) throw Error("無法取得新聞來源");
+    const {sections} = await response.json();
+    if (!root.isConnected) return;
+    root.replaceChildren();
+    for (const section of sections) {
+      communityText(root, "h3", section.label);
+      if (!section.available || !section.items.length) {
+        communityText(root, "p", section.available ? "目前沒有近期新聞。" : "這個來源暫時無法讀取。");
+      }
+      for (const item of section.items) {
+        const card = communityText(root, "article", "");
+        card.className = "feature-card";
+        const link = communityText(card, "a", item.title);
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        communityText(card, "p", section.source + " · " + communityTime(item.publishedAt));
+      }
+    }
+  } catch {
+    if (!root.isConnected) return;
+    root.replaceChildren();
+    communityText(root, "p", "目前無法載入新聞，請稍後再試。");
+    root.append(makeButton("重試", openNews));
+  }
+}
+
 function openModule(module) {
   closeDrawer();
+  if (module === "news") return runAction(null, openNews);
   if(module==="admin") return runAction(null,adminHome);
   if(module==="contact" || module==="appeals") return runAction(null, () => openMemberSupport(module==="appeals"));
   if(module==="issues" || module==="activities") return runAction(null, () => openCommunity(module==="issues" ? "issue" : "activity"));
@@ -1259,15 +1294,6 @@ function openModule(module) {
         <p>台派基地是一個以台灣主體性為核心的公共交流與公民參與平台。</p>
         <p>我們希望讓關心台灣的人能夠交流資訊、討論公共議題、提出行動構想，並留下參與紀錄。</p>
         <div class="notice">基地重視台灣民主、自由、人權、公共討論與公民參與。鼓勵以事實、資料與理性討論為基礎交流。</div>
-      `
-    },
-    news:{
-      title:"每日新聞中心",
-      body:`
-        <p>每日新聞蒐集、AI 摘要、分類與原始來源連結。</p>
-        <div class="feature-card"><h3>國際政治</h3><p>優先收錄 BBC 等可信國際媒體。</p></div>
-        <div class="feature-card"><h3>台灣公共事務</h3><p>以台灣主體性與可信台灣新聞來源為優先。</p></div>
-        <div class="notice">新聞自動蒐集、AI 摘要及排程需要後端排程與 AI 服務，尚未啟用。</div>
       `
     },
     issues:{

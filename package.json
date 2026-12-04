@@ -1,0 +1,7 @@
+{
+  "name": "taiwanbase",
+  "private": true,
+  "dependencies": {
+    "fast-xml-parser": "5.12.1"
+  }
+}
