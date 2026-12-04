@@ -1304,6 +1304,7 @@ async function openNews() {
     root.replaceChildren();
     for (const section of sections) {
       communityText(root, "h3", section.label);
+      if (section.archived) communityText(root,"p","來源暫時無法讀取，以下是最近一次每日擷取的標題。");
       if (!section.available || !section.items.length) {
         communityText(root, "p", section.available ? "目前沒有近期新聞。" : "這個來源暫時無法讀取。");
       }

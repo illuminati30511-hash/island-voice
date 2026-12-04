@@ -2,6 +2,7 @@
   "name": "taiwanbase",
   "private": true,
   "dependencies": {
-    "fast-xml-parser": "5.12.1"
+    "fast-xml-parser": "5.12.1",
+    "@netlify/blobs": "11.1.12"
   }
 }
