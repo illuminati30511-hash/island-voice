@@ -144,6 +144,14 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
   letter-spacing:1px;pointer-events:none
 }
 
+.news-backdrop-caption {
+  pointer-events:auto; max-width:min(100%,560px); padding:8px 11px;
+  background:#101316eb; color:#edf0f1; font-size:12px; line-height:1.45;
+  letter-spacing:normal; overflow-wrap:anywhere;
+}
+.news-backdrop-caption p {margin:4px 0}
+.news-backdrop-caption a {color:#c4dce9}
+
 /* 右側留言 */
 .chat-panel {
   background:#171d21;border-left:1px solid var(--line);
@@ -467,6 +475,7 @@ input[type=color] {max-width:100%;height:38px;cursor:pointer}
 
     <div class="stage-footer">
       <span id="backdropLabel">PUBLIC SQUARE / LIVE</span>
+      <div id="newsBackdropCaption" class="news-backdrop-caption" hidden></div>
 
     </div>
   </section>
@@ -1556,6 +1565,68 @@ async function reviewBackdrop(id,status,jpeg,offset) {
   refreshBackdrop(false);
 }
 
+let backdropNews = [];
+let newsBackdropExpires = 0;
+
+function clearBackdropNews() {
+  $("newsBackdropCaption").hidden = true;
+  $("newsBackdropCaption").replaceChildren();
+  $("backdropLabel").hidden = false;
+  delete $("backdrop").dataset.newsUrl;
+}
+
+async function showNewsBackdrop(target,advance) {
+  if (Date.now() >= newsBackdropExpires) {
+    try {
+      const response = await fetch("/.netlify/functions/backdrop-news",{signal:AbortSignal.timeout(10500)});
+      if (!response.ok) throw Error("News unavailable");
+      const {photos} = await response.json();
+      backdropNews = Array.isArray(photos) ? photos : [];
+      newsBackdropExpires = Date.now() + (backdropNews.length ? 1800000 : 180000);
+    } catch {
+      newsBackdropExpires = Date.now() + 180000;
+    }
+  }
+
+  const cutoff = Date.now() - 14*86400000;
+  const photos = backdropNews.filter(row=>Date.parse(row.date)>=cutoff);
+  const current = photos.findIndex(row=>row.url===target.dataset.newsUrl);
+  if (current>=0 && (!advance || $("newsBackdropCaption").contains(document.activeElement))) return;
+  for (let i=0;i<photos.length;i++) {
+    const row = photos[(current+1+i) % photos.length];
+    if (row.url===target.dataset.newsUrl) return;
+    const image = new Image();
+    image.referrerPolicy = "no-referrer";
+    image.alt = row.caption;
+    image.src = row.image;
+    let timeout;
+    try {
+      await Promise.race([image.decode(),new Promise((_,reject)=>{timeout=setTimeout(reject,3500);})]);
+    } catch {
+      continue;
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    target.replaceChildren(image);
+    target.dataset.newsUrl = row.url;
+    const caption = $("newsBackdropCaption");
+    caption.replaceChildren();
+    communityText(caption,"time",row.date).dateTime = row.date;
+    communityText(caption,"p",row.caption);
+    const source = communityText(caption,"a","原文及圖片來源｜"+row.credit);
+    source.href = row.url;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    caption.hidden = false;
+    $("backdropLabel").hidden = true;
+    return;
+  }
+  target.replaceChildren();
+  clearBackdropNews();
+  $("backdropLabel").textContent = "PUBLIC SQUARE / LIVE";
+}
+
 async function refreshBackdrop(advance) {
   if (!backendReady() || document.hidden || backdropRefreshRunning) return;
   backdropRefreshRunning = true;
@@ -1566,9 +1637,11 @@ async function refreshBackdrop(advance) {
     const current = rows.findIndex(row=>row.id===target.dataset.imageId);
     const next = rows[current<0 ? 0 : (current+(advance?1:0)) % rows.length];
     if (!next) {
-      target.replaceChildren();
-      delete target.dataset.imageId;
-      $("backdropLabel").textContent = "PUBLIC SQUARE / LIVE";
+      if (target.dataset.imageId) {
+        target.replaceChildren();
+        delete target.dataset.imageId;
+      }
+      await showNewsBackdrop(target,advance);
       return;
     }
     if (next.id===target.dataset.imageId) return;
@@ -1578,12 +1651,14 @@ async function refreshBackdrop(advance) {
     image.src = backdropDataUrl(data);
     image.alt = next.description;
     await image.decode();
+    clearBackdropNews();
     target.replaceChildren(image);
     target.dataset.imageId = next.id;
     $("backdropLabel").textContent = next.description;
   } catch {
     target.replaceChildren();
     delete target.dataset.imageId;
+    clearBackdropNews();
     $("backdropLabel").textContent = "PUBLIC SQUARE / LIVE";
   } finally {
     backdropRefreshRunning = false;
