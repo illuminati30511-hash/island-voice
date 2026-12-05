@@ -15,6 +15,10 @@
 | 受阻 | 創辦人／B | 確認受允許的資料庫直連工具及出口 IP，並安排 SSL／網路設定變更窗口。 |
 | 待驗證 | B | 隔離環境流量測試、正式上架後首輪排程、服務可用性及回滾驗收。 |
 
+## 本輪預覽驗收
+
+[PR #4 預覽](https://deploy-preview-4--glistening-brigadeiros-fc7fae.netlify.app) 由既有 Netlify 團隊登入保護。Cloudflare 現有元件僅授權正式站與舊預覽。新預覽的 Turnstile 和 Email 轉址應在隔離驗收環境配置；本輪維持現有正式設定。已查無 Supabase 測試分支，當前執行環境也未找到 Docker、Supabase CLI 或 PostgreSQL 備份工具。
+
 ## 創辦人待辦
 
 | 任務 | 操作 | 時間估計 | 費用與原因 |
