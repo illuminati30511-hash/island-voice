@@ -147,6 +147,31 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
   .backdrop {inset:96px 10px 8px}
   .backdrop-card figcaption {padding:6px 9px;font-size:11px;max-height:76px}
 }
+
+.live-notice {
+  position:absolute;z-index:6;top:20px;right:24px;width:min(290px,44%);
+  padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+  background:#1b2125;color:var(--white);font-size:12px;overflow-wrap:anywhere
+}
+.live-notice strong,.live-notice time {display:block;margin:3px 0}
+.live-notice strong {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.live-notice time {color:#aebcc2}
+.live-notice a {display:inline-block;margin-top:4px}
+.live-player {
+  position:absolute;z-index:3;inset:148px 24px 20px;
+  display:grid;place-items:center;visibility:hidden
+}
+.live-player>div,.live-player iframe {
+  width:min(100%,780px);height:100%;max-height:440px;border:0;border-radius:8px;background:#101619
+}
+.stage.has-live-player .live-player {visibility:visible}
+.stage.has-live-player .backdrop,.stage.has-live-player .stage-center,
+.stage.has-live-player .stage-footer {visibility:hidden}
+@media(max-width:760px){
+  .live-notice {top:8px;right:8px;padding:6px 8px;font-size:11px}
+  .live-player {inset:115px 8px 8px}
+}
+
 .danmaku-layer {position:absolute;z-index:4;inset:0;overflow:hidden;pointer-events:none}
 .bullet {
   position:absolute;white-space:nowrap;font-size:clamp(13px,1.5vw,19px);
@@ -467,6 +492,16 @@ input[type=color] {max-width:100%;height:38px;cursor:pointer}
 <main class="workspace">
   <section class="stage" id="stage">
     <div class="backdrop" id="backdrop"></div>
+
+    <aside class="live-notice hidden" id="liveNotice" aria-label="國會直播">
+      <span id="liveStatus"></span>
+      <strong id="liveTitle"></strong>
+      <time id="liveTime"></time>
+      <span id="liveCountdown" role="timer"></span>
+      <a id="liveOfficial" href="https://ivod.ly.gov.tw/" target="_blank" rel="noopener noreferrer">官方直播</a>
+    </aside>
+    <div class="live-player hidden" id="livePlayer"></div>
+
 
     <div class="stage-heading">
       <div class="kicker">Taiwan Base / Public Square</div>
@@ -1676,7 +1711,7 @@ function scheduleBackdrop() {
   clearTimeout(backdropTimer);
   backdropTimer = setTimeout(async()=>{
     const stage = $("stage");
-    if (!document.hidden && !backdropRefreshRunning &&
+    if (!document.hidden && !legislatureVideoId && !backdropRefreshRunning &&
         !$("backdrop").contains(document.activeElement)) {
       if (!stage.classList.contains("has-backdrop-card")) backdropFrames=0;
       else if (++backdropFrames===5) {
@@ -2096,7 +2131,155 @@ function supportReplyForm(row,appeals) {
   };
 }
 
+
+const legislatureDate = new Intl.DateTimeFormat("zh-TW",{
+  timeZone:"Asia/Taipei", month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+});
+let legislatureEvent;
+let legislatureFreshUntil = 0;
+let legislaturePoll;
+let legislatureLoading = false;
+let legislaturePlayer;
+let legislatureVideoId;
+let legislatureTimeout;
+let legislatureApi;
+let legislatureFailedId;
+let legislatureEndedId;
+
+function closeLegislaturePlayer() {
+  clearTimeout(legislatureTimeout);
+  legislatureVideoId = null;
+  const player = legislaturePlayer;
+  legislaturePlayer = null;
+  $("stage").classList.remove("has-live-player");
+  $("livePlayer").classList.add("hidden");
+  try { player?.destroy(); } catch { /* The iframe may already be detached. */ }
+  $("livePlayer").replaceChildren();
+}
+
+function loadLegislatureApi() {
+  if (window.YT?.Player) return Promise.resolve();
+  if (!legislatureApi) legislatureApi = new Promise((resolve,reject)=>{
+    const script = document.createElement("script");
+    const timer = setTimeout(()=>fail(),10000);
+    function fail() {
+      clearTimeout(timer);
+      script.remove();
+      reject(new Error("YouTube player unavailable"));
+    }
+    window.onYouTubeIframeAPIReady = ()=>{
+      clearTimeout(timer);
+      resolve();
+    };
+    script.onerror = fail;
+    script.src = "https://www.youtube.com/iframe_api";
+    document.head.append(script);
+  }).catch(error=>{
+    legislatureApi = null;
+    throw error;
+  });
+  return legislatureApi;
+}
+
+async function openLegislaturePlayer(videoId) {
+  closeLegislaturePlayer();
+  legislatureVideoId = videoId;
+  function fallback() {
+    if (legislatureVideoId !== videoId) return;
+    legislatureFailedId = videoId;
+    closeLegislaturePlayer();
+    renderLegislature();
+  }
+  function reveal() {
+    if (legislatureVideoId !== videoId) return;
+    clearTimeout(legislatureTimeout);
+    $("stage").classList.add("has-live-player");
+  }
+  try {
+    await loadLegislatureApi();
+    if (legislatureVideoId !== videoId) return;
+    const iframe = document.createElement("iframe");
+    iframe.title = "立法院議事直播";
+    iframe.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.src = "https://www.youtube.com/embed/" + videoId + "?enablejsapi=1&playsinline=1&origin=" + encodeURIComponent(location.origin);
+    $("livePlayer").replaceChildren(iframe);
+    $("livePlayer").classList.remove("hidden");
+    legislatureTimeout = setTimeout(fallback,12000);
+    legislaturePlayer = new YT.Player(iframe,{
+      events:{
+        onReady({target}) {
+          if (legislatureVideoId !== videoId) return;
+          target.mute();
+          target.playVideo();
+        },
+        onAutoplayBlocked:reveal,
+        onError:fallback,
+        onStateChange({data}) {
+          if (legislatureVideoId !== videoId) return;
+          if (data === YT.PlayerState.PLAYING) reveal();
+          if (data === YT.PlayerState.ENDED) {
+            legislatureEndedId = videoId;
+            legislatureEvent = null;
+            closeLegislaturePlayer();
+            renderLegislature();
+            refreshLegislature();
+          }
+        }
+      }
+    });
+  } catch { fallback(); }
+}
+
+function renderLegislature() {
+  const event = legislatureEvent;
+  const now = Date.now();
+  if (!event || event.videoId === legislatureEndedId || Date.parse(event.endsAt) <= now) {
+    $("liveNotice").classList.add("hidden");
+    if (legislatureVideoId) closeLegislaturePlayer();
+    return;
+  }
+  const fresh = legislatureFreshUntil > now;
+  const live = fresh && ["live","external"].includes(event.status);
+  const remaining = Math.max(0, Math.ceil((Date.parse(event.startsAt)-now)/1000));
+  $("liveNotice").classList.remove("hidden");
+  $("liveTitle").textContent = event.title;
+  $("liveTime").dateTime = event.startsAt;
+  $("liveTime").textContent = legislatureDate.format(Date.parse(event.startsAt)) + "（台灣時間）";
+  $("liveOfficial").href = "https://www.youtube.com/watch?v=" + event.videoId;
+  $("liveStatus").textContent = live ? "國會直播中" : remaining ? "國會直播預告" : "等待官方開播";
+  const units = [Math.floor(remaining/3600), Math.floor(remaining/60)%60, remaining%60];
+  $("liveCountdown").textContent = !live && remaining ? units.map(unit=>String(unit).padStart(2,"0")).join(":") : "";
+  if (live && event.status === "live" && legislatureFailedId !== event.videoId) {
+    if (legislatureVideoId !== event.videoId) openLegislaturePlayer(event.videoId);
+  } else if (legislatureVideoId) closeLegislaturePlayer();
+}
+
+async function refreshLegislature() {
+  if (document.hidden || legislatureLoading) return;
+  clearTimeout(legislaturePoll);
+  legislatureLoading = true;
+  try {
+    const response = await fetch("/.netlify/functions/legislature-live",{signal:AbortSignal.timeout(7000)});
+    if (!response.ok) return;
+    const {event} = await response.json();
+    legislatureEvent = event && /^[\w-]{11}$/.test(event.videoId) &&
+      Number.isFinite(Date.parse(event.startsAt)) && Number.isFinite(Date.parse(event.endsAt)) ? event : null;
+    legislatureFreshUntil = Date.now() + 150000;
+  } catch {
+    // A short outage should not interrupt an active player.
+  } finally {
+    legislatureLoading = false;
+    renderLegislature();
+    legislaturePoll = setTimeout(refreshLegislature,legislatureEvent ? 45000 : 300000);
+  }
+}
+
 initSupabase();
+refreshLegislature();
+setInterval(renderLegislature,1000);
+document.addEventListener("visibilitychange",refreshLegislature);
 refreshBackdrop(false).finally(scheduleBackdrop);
 refreshTickerNews();
 setInterval(refreshTickerNews, 15 * 60 * 1000);
