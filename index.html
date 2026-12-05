@@ -123,13 +123,29 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
 }
 .stage-center p {font-size:11px;letter-spacing:4px;color:#78858b}
 .backdrop {
-  position:absolute;z-index:0;inset:0;display:flex;align-items:center;
-  justify-content:center;overflow:hidden;opacity:.3;pointer-events:none
+  position:absolute;z-index:1;inset:148px 24px 20px;
+  display:grid;place-items:center;pointer-events:none
 }
-.backdrop img {width:100%;height:100%;object-fit:cover;filter:grayscale(65%) brightness(.55)}
-.backdrop::after {
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(90deg,rgba(12,16,18,.8),rgba(12,16,18,.25),rgba(12,16,18,.8))
+.backdrop-card {
+  display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;
+  width:min(100%,780px);height:100%;margin:0;overflow:hidden;
+  border:1px solid #66757a;border-radius:8px;background:#101619;
+  box-shadow:0 16px 40px #0006
+}
+.backdrop-card img {display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.backdrop-card figcaption {
+  pointer-events:auto;padding:10px 15px;background:#e6ecee;color:#182328;
+  font-size:13px;line-height:1.55;overflow-wrap:anywhere;max-height:110px;overflow:auto
+}
+.backdrop-card figcaption p {margin:3px 0}
+.backdrop-card figcaption a {color:#244957}
+.backdrop-card figcaption time {font-size:11px;color:#495d66}
+.stage.has-backdrop-card .stage-center,.stage.has-backdrop-card .stage-footer {visibility:hidden}
+.stage.backdrop-intermission .stage-center,.stage.backdrop-intermission .stage-footer {visibility:visible}
+.stage.backdrop-intermission .backdrop-card {visibility:hidden}
+@media(max-width:760px){
+  .backdrop {inset:96px 10px 8px}
+  .backdrop-card figcaption {padding:6px 9px;font-size:11px;max-height:76px}
 }
 .danmaku-layer {position:absolute;z-index:4;inset:0;overflow:hidden;pointer-events:none}
 .bullet {
@@ -143,14 +159,6 @@ hr {border:0;border-top:1px solid var(--line);margin:15px 0}
   display:flex;justify-content:space-between;color:#758187;font-size:10px;
   letter-spacing:1px;pointer-events:none
 }
-
-.news-backdrop-caption {
-  pointer-events:auto; max-width:min(100%,560px); padding:8px 11px;
-  background:#101316eb; color:#edf0f1; font-size:12px; line-height:1.45;
-  letter-spacing:normal; overflow-wrap:anywhere;
-}
-.news-backdrop-caption p {margin:4px 0}
-.news-backdrop-caption a {color:#c4dce9}
 
 /* 右側留言 */
 .chat-panel {
@@ -475,7 +483,7 @@ input[type=color] {max-width:100%;height:38px;cursor:pointer}
 
     <div class="stage-footer">
       <span id="backdropLabel">PUBLIC SQUARE / LIVE</span>
-      <div id="newsBackdropCaption" class="news-backdrop-caption" hidden></div>
+
 
     </div>
   </section>
@@ -1567,33 +1575,52 @@ async function reviewBackdrop(id,status,jpeg,offset) {
 
 let backdropNews = [];
 let newsBackdropExpires = 0;
+let backdropTimer;
+let backdropFrames = 0;
 
-function clearBackdropNews() {
-  $("newsBackdropCaption").hidden = true;
-  $("newsBackdropCaption").replaceChildren();
-  $("backdropLabel").hidden = false;
-  delete $("backdrop").dataset.newsUrl;
+function showBackdropCard(target,image,row) {
+  const figure = document.createElement("figure");
+  figure.className = "backdrop-card";
+  figure.append(image);
+  const caption = document.createElement("figcaption");
+  if (row.date) {
+    communityText(caption,"time",row.date).setAttribute("datetime",row.date);
+  }
+  communityText(caption,"p",row.caption);
+  if (row.url) {
+    const link = communityText(caption,"a","原文及圖片來源｜"+row.credit);
+    link.href = row.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+  figure.append(caption);
+  target.replaceChildren(figure);
+  $("stage").classList.add("has-backdrop-card");
+}
+
+function clearBackdropCard(target) {
+  target.replaceChildren();
+  delete target.dataset.imageId;
+  delete target.dataset.newsUrl;
+  $("stage").classList.remove("has-backdrop-card","backdrop-intermission");
 }
 
 async function showNewsBackdrop(target,advance) {
   if (Date.now() >= newsBackdropExpires) {
     try {
-      const response = await fetch("/.netlify/functions/backdrop-news",{signal:AbortSignal.timeout(10500)});
+      const response = await fetch("/.netlify/functions/backdrop-news",{signal:AbortSignal.timeout(8000)});
       if (!response.ok) throw Error("News unavailable");
       const {photos} = await response.json();
       backdropNews = Array.isArray(photos) ? photos : [];
       newsBackdropExpires = Date.now() + (backdropNews.length ? 1800000 : 180000);
     } catch {
-      newsBackdropExpires = Date.now() + 180000;
+      newsBackdropExpires = Date.now()+180000;
     }
   }
-
-  const cutoff = Date.now() - 14*86400000;
-  const photos = backdropNews.filter(row=>Date.parse(row.date)>=cutoff);
-  const current = photos.findIndex(row=>row.url===target.dataset.newsUrl);
-  if (current>=0 && (!advance || $("newsBackdropCaption").contains(document.activeElement))) return;
-  for (let i=0;i<photos.length;i++) {
-    const row = photos[(current+1+i) % photos.length];
+  const current = backdropNews.findIndex(row=>row.url===target.dataset.newsUrl);
+  if (current>=0 && !advance) return;
+  for (let i=0;i<backdropNews.length;i++) {
+    const row = backdropNews[(current+1+i)%backdropNews.length];
     if (row.url===target.dataset.newsUrl) return;
     const image = new Image();
     image.referrerPolicy = "no-referrer";
@@ -1607,28 +1634,15 @@ async function showNewsBackdrop(target,advance) {
     } finally {
       clearTimeout(timeout);
     }
-
-    target.replaceChildren(image);
+    showBackdropCard(target,image,row);
     target.dataset.newsUrl = row.url;
-    const caption = $("newsBackdropCaption");
-    caption.replaceChildren();
-    communityText(caption,"time",row.date).dateTime = row.date;
-    communityText(caption,"p",row.caption);
-    const source = communityText(caption,"a","原文及圖片來源｜"+row.credit);
-    source.href = row.url;
-    source.target = "_blank";
-    source.rel = "noopener noreferrer";
-    caption.hidden = false;
-    $("backdropLabel").hidden = true;
     return;
   }
-  target.replaceChildren();
-  clearBackdropNews();
-  $("backdropLabel").textContent = "PUBLIC SQUARE / LIVE";
+  clearBackdropCard(target);
 }
 
 async function refreshBackdrop(advance) {
-  if (!backendReady() || document.hidden || backdropRefreshRunning) return;
+  if (!backendReady() || document.hidden || backdropRefreshRunning || $("stage").classList.contains("backdrop-intermission")) return;
   backdropRefreshRunning = true;
   const target = $("backdrop");
   try {
@@ -1637,10 +1651,7 @@ async function refreshBackdrop(advance) {
     const current = rows.findIndex(row=>row.id===target.dataset.imageId);
     const next = rows[current<0 ? 0 : (current+(advance?1:0)) % rows.length];
     if (!next) {
-      if (target.dataset.imageId) {
-        target.replaceChildren();
-        delete target.dataset.imageId;
-      }
+      if (target.dataset.imageId) clearBackdropCard(target);
       await showNewsBackdrop(target,advance);
       return;
     }
@@ -1651,20 +1662,38 @@ async function refreshBackdrop(advance) {
     image.src = backdropDataUrl(data);
     image.alt = next.description;
     await image.decode();
-    clearBackdropNews();
-    target.replaceChildren(image);
+    delete target.dataset.newsUrl;
+    showBackdropCard(target,image,{caption:next.description});
     target.dataset.imageId = next.id;
-    $("backdropLabel").textContent = next.description;
   } catch {
-    target.replaceChildren();
-    delete target.dataset.imageId;
-    clearBackdropNews();
-    $("backdropLabel").textContent = "PUBLIC SQUARE / LIVE";
+    clearBackdropCard(target);
   } finally {
     backdropRefreshRunning = false;
   }
 }
-setInterval(()=>refreshBackdrop(true),15000);
+
+function scheduleBackdrop() {
+  clearTimeout(backdropTimer);
+  backdropTimer = setTimeout(async()=>{
+    const stage = $("stage");
+    if (!document.hidden && !backdropRefreshRunning &&
+        !$("backdrop").contains(document.activeElement)) {
+      if (!stage.classList.contains("has-backdrop-card")) backdropFrames=0;
+      else if (++backdropFrames===5) {
+        backdropFrames=0;
+        stage.classList.add("backdrop-intermission");
+        backdropTimer=setTimeout(async()=>{
+          stage.classList.remove("backdrop-intermission");
+          await refreshBackdrop(true);
+          scheduleBackdrop();
+        },3000);
+        return;
+      }
+      await refreshBackdrop(true);
+    }
+    scheduleBackdrop();
+  },15000);
+}
 document.addEventListener("visibilitychange",()=>refreshBackdrop(false));
 
 let quickTimer=null;
@@ -2068,7 +2097,7 @@ function supportReplyForm(row,appeals) {
 }
 
 initSupabase();
-refreshBackdrop(false);
+refreshBackdrop(false).finally(scheduleBackdrop);
 refreshTickerNews();
 setInterval(refreshTickerNews, 15 * 60 * 1000);
 document.addEventListener("visibilitychange", refreshTickerNews);
