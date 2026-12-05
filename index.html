@@ -709,6 +709,7 @@ function triggerBurst(button) {
 
 /* Supabase */
 let communityAuthReady = Promise.resolve();
+let recoveryUserId = null;
 
 function initSupabase() {
   if (!window.supabase || !SUPABASE_ANON_KEY ||
@@ -729,8 +730,9 @@ function initSupabase() {
     // INITIAL_SESSION supplies the initial identity; avoid competing getSession reads.
     let resolveCommunityAuth;
     communityAuthReady = new Promise(resolve => { resolveCommunityAuth = resolve; });
-    supabaseClient.auth.onAuthStateChange((_event,session) => {
+    supabaseClient.auth.onAuthStateChange((event,session) => {
       const changed = adoptIdentity(session?.user || null);
+      if (event === "PASSWORD_RECOVERY" && session?.user) recoveryUserId = session.user.id;
       const epoch = identityEpoch;
       setTimeout(async () => {
         if (epoch !== identityEpoch) return;
@@ -740,6 +742,11 @@ function initSupabase() {
           updateAuthStatus();
         } finally {
           if (epoch === identityEpoch) resolveCommunityAuth();
+        }
+        if (event === "PASSWORD_RECOVERY" && recoveryUserId) openPasswordReset();
+        if (event === "INITIAL_SESSION" && !session && new URL(location.href).searchParams.get("auth") === "recovery") {
+          clearRecoveryMarker();
+          if (!recoveryUserId) showToast("重設連結已失效，請重新申請。");
         }
         if (changed) await refreshReactions();
       }, 0);
@@ -758,6 +765,7 @@ function adoptIdentity(user) {
   const changed = (currentUser?.id || null) !== (user?.id || null);
   currentUser = user;
   if (!changed) return false;
+  recoveryUserId = null;
   identityEpoch++; profileGeneration++;
   currentProfile = null; managementPermissions = new Set();
   reactionState.clear();
@@ -1132,7 +1140,7 @@ let authWidget = null, authToken = "", authBusy = false, authGeneration = 0;
 function authControls(message) {
   const status = $("authCaptchaStatus");
   if(status && message !== undefined) status.textContent = message;
-  for(const id of ["authLoginButton","authRegisterButton"]) {
+  for(const id of ["authLoginButton","authRegisterButton","authRecoveryButton"]) {
     const button = $(id); if(button) button.disabled = authBusy || !authToken || (id === "authRegisterButton" && !settingOn("registration_enabled"));
   }
 }
@@ -1172,8 +1180,68 @@ function finishAuthAttempt() {
   if($("authCaptcha") && $("modalBg").classList.contains("open")) mountAuthCaptcha();
 }
 
+function clearRecoveryMarker() {
+  const url = new URL(location.href);
+  if (url.searchParams.get("auth") !== "recovery") return;
+  url.searchParams.delete("auth");
+  history.replaceState(history.state,"",url);
+}
+
+function openForgotPassword() {
+  if (!backendReady() || authBusy) return;
+  const priorEmail = $("authEmail")?.value.trim() || "";
+  openModal("忘記密碼",'<form id="authRecoveryForm"><label for="authRecoveryEmail">會員 Email</label><input id="authRecoveryEmail" type="email" autocomplete="email" required><div id="authCaptcha"></div><p id="authCaptchaStatus" class="muted small" role="status"></p><div class="form-actions"><button id="authRecoveryButton" class="primary" disabled>寄送重設連結</button></div></form>');
+  $("authRecoveryEmail").value = priorEmail;
+  mountAuthCaptcha();
+  $("authRecoveryForm").onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const email = $("authRecoveryEmail").value.trim();
+    const captchaToken = beginAuthAttempt();
+    if (!captchaToken) return;
+    try {
+      const {error} = await supabaseClient.auth.resetPasswordForEmail(email,{
+        captchaToken, redirectTo:new URL("/?auth=recovery",location.origin).href
+      });
+      if (!form.isConnected) return;
+      if (error?.status === 429) return showToast("寄送請求過於頻繁，請稍後重試。");
+      if (error && error.status !== 404) return showToast("目前無法寄送，請重新驗證後再試。");
+      openModal("忘記密碼",'<p role="status">如果此 Email 可以重設密碼，你會收到重設連結。請檢查收件匣與垃圾郵件。</p>');
+    } catch {
+      if (form.isConnected) showToast("目前無法寄送，請稍後再試。");
+    } finally {
+      finishAuthAttempt();
+    }
+  };
+}
+
+function openPasswordReset() {
+  if (!currentUser || recoveryUserId !== currentUser.id) return;
+  clearRecoveryMarker();
+  closeDrawer();
+  openModal("設定新密碼",'<form id="newPasswordForm"><label for="newPassword">新密碼</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required><label for="confirmNewPassword">再次輸入新密碼</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required><div class="form-actions"><button id="savePassword" class="primary">更新密碼</button></div></form>');
+  $("newPasswordForm").onsubmit = event => {
+    event.preventDefault();
+    runAction($("savePassword"),async()=>{
+      const uid = currentUser?.id;
+      if (!uid || recoveryUserId !== uid) throw Error("請重新申請密碼重設連結。");
+      const password = $("newPassword").value;
+      if (password.length < 8 || password !== $("confirmNewPassword").value) {
+        throw Error("請輸入至少 8 個字元，並確認兩次密碼相同。");
+      }
+      const {error} = await supabaseClient.auth.updateUser({password});
+      if (error) throw Error("密碼更新失敗，請確認新密碼符合規定，或重新申請重設連結。");
+      if (currentUser?.id !== uid) return;
+      recoveryUserId = null;
+      closeModal();
+      showToast("密碼已更新。");
+    });
+  };
+}
+
 /* 會員登入 */
 function openAuth() {
+  if (recoveryUserId && currentUser?.id === recoveryUserId) return openPasswordReset();
   if (currentUser) {
     closeDrawer();
     openModal("會員帳號",`
@@ -1193,6 +1261,7 @@ function openAuth() {
     <div id="authCaptcha"></div><p id="authCaptchaStatus" class="muted small" role="status"></p>
     <div class="form-actions">
       <button id="authLoginButton" disabled onclick="signIn()">登入</button>
+      <button type="button" onclick="openForgotPassword()">忘記密碼</button>
       <button id="authRegisterButton" disabled class="primary" onclick="signUp()">註冊會員</button>
     </div>
     <p class="muted small">${betaMode()?"公測會員不具正式會員或管理資格。":"既有會員登入不需填寫邀請碼。"}</p>
@@ -1251,6 +1320,7 @@ async function signUp() {
       password,
       options: {
         captchaToken,
+        emailRedirectTo: new URL("/",location.origin).href,
         data: {
           display_name: displayName,
           ...(beta ? {} : {invite_code: invite})
@@ -1273,7 +1343,7 @@ async function signUp() {
       return await pendingApplication();
     }
 
-    showToast("帳號建立成功！請驗證 Email，登入後完成會員資格申請");
+    showToast("若註冊成功，請開啟確認信完成 Email 驗證，再回基地登入。");
   } catch (err) {
     console.error("註冊發生錯誤：", err);
     showToast("註冊發生錯誤：" + err.message);
